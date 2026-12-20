@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《祖国的历史名城》示意图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:340px;flex:0 0 340px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:12px;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:9px;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item:hover{background:#f0f0f0;}
+  .item h2{font-size:13px;margin:0 0 4px;font-weight:600;}
+  .item p{font-size:12px;color:#555;line-height:1.5;margin:0;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.6;border-top:1px solid #ddd;padding-top:10px;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>祖国的历史名城</h1>
+    <div class="note">据史念海《历史地理学十讲》第五讲整理。七座名城按政治、经济、边疆中心分类；古今地名按今地近似定位，点击圆点或条目看原文依据。</div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+    <div class="legend">底图：腾讯地图 · 坐标系 GCJ-02 · 颜色仅用于区分城市类型</div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', { zoom:5, center:new TMap.LatLng(34.5,108.0) });
+  const groups = {
+    capital:{name:'古都',color:'#c0392b'},
+    market:{name:'工商都会',color:'#2980b9'},
+    frontier:{name:'边疆中心',color:'#27ae60'}
+  };
+  const cities = [
+    {id:'xianyang',group:'capital',name:'咸阳',pos:[34.33,108.71],short:'秦都；渭河之北、咸阳原下。',
+      desc:'咸阳故地在今咸阳市东，南濒渭河，北达咸阳原上。由于渭河不断北移，原下部分遗址多已沦于渭河之中。秦咸阳与汉长安隔渭河遥遥相对，实际上汉长安正是秦咸阳的继续和发展：项羽焚毁咸阳后，渭南宫殿未波及，汉长安即在秦离宫别馆基础上发展起来。'},
+    {id:'changan',group:'capital',name:'长安',pos:[34.25,108.96],short:'西汉、隋唐之都；关中四塞与漕运的矛盾。',
+      desc:'长安为西汉、隋、唐诸王朝都城，前赵、前秦、后秦、西魏、北周也在此建都；东汉与西晋末曾迁都于此，黄巢、李自成亦在此建政。隋以前长安在今西安市西北，隋起迁至今西安市。丰镐、咸阳、长安相成三角，都位于关中中央：“关中有四塞之险，足以作为固守的凭借”，平原肥沃，农业发达；但范围有限，都城人口稍多粮食即不足，所以“建都在关中的王朝就不能不讲求漕运”，漕运顺否往往关系王朝安危。汉长安城因濒渭水、倚龙首山而城墙曲折，南北城墙仿佛南斗北斗，故称斗城；隋唐长安包括宫城、皇城、外郭城，外郭有110坊与东西市。唐末遭严重破坏，明初改称西安。'},
+    {id:'luoyang',group:'capital',name:'洛阳',pos:[34.68,112.45],short:'天下之中；漕运较关中方便。',
+      desc:'洛阳为东周、东汉、魏、晋、北魏、后唐都城，也是隋唐东都。最早城池为周代王城与成周：成周在瀍河东，王城在瀍河西、涧河东；汉魏洛阳城即成周的扩大。城位于洛河之北，南望龙门山，北倚邙山，邙山之北为黄河，洛河会合伊、瀍、涧诸河，形成山环水绕的形势。其平原较关中狭小，但“距黄河下游南北富饶的经济地区较近，又无三门砥柱之险，漕运是要比关中方便些”，这是东汉迁都的重要经济原因。西周初建洛阳称“天下之中”，四方入贡道均，目的在加强对殷商遗民的统治。隋时新建洛阳城较故城西移十八里。'},
+    {id:'beijing',group:'capital',name:'北京',pos:[39.91,116.40],short:'蓟—幽州—辽南京—金中都—元大都—明清北京。',
+      desc:'北京历史可远溯周代蓟城，燕国都城；辽为南京，金正式建都称中都，元代成为统一政权都城，明清因之。城位于华北大平原西北边缘的北京小平原，西倚西山、北据军都山，永定河绕西南、潞河经其东，山河环抱，自古为交通枢纽：循太行山东麓南行可达中原，东北出燕山峪口远至松花江、辽河流域，城东通州有北运河连接大运河。作者强调北京“距我国北部游牧地区不远”，是汉族与游牧部族物资文化交流之处；契丹、女真、蒙古各族入主中原，北京为其必经门户且距后方不远，故先后建都；明代则因元裔尚存、加强北边防御而由南京迁都北京。'},
+    {id:'nanjing',group:'capital',name:'南京',pos:[32.06,118.80],short:'六朝故都；长江天堑与破冈渎漕运。',
+      desc:'三国吴建业、东晋南朝建康皆在此，号称六朝故都；南唐、明初、太平天国、辛亥革命临时政府亦设于此。城东倚钟山、西踞石头山，“钟山龙蟠，石头虎踞”，分裂政权更看重城西北的长江天堑。其经济基础是长江下游三角洲：汉魏之际已逐渐繁荣，吴国有所凭借。但南京在富庶地区西北角，距中心尚远，漕运不便，吴国初年遂开凿句容中道（破冈渎）通吴郡、会稽，由秦淮河、运渎直达建业；梁时一度改道上容渎，陈亡后堙塞。明初苏浙粮食改由高淳东坝入秦淮河。作者提醒：长江天险与富庶并不保证万无一失，东晋苏峻据建康，郗鉴断其粮道即败之。'},
+    {id:'yangzhou',group:'market',name:'扬州',pos:[32.39,119.42],short:'长江与运河交叉点；唐代第一商业都市。',
+      desc:'扬州在江苏长江北岸，隔江与镇江相望，京杭大运河由城东通过。其兴起“最为重要的还是运河的开凿”：长江与运河的交叉处总在扬州附近，使扬州得以长期繁荣。历史可远溯春秋末年吴国所筑邗城与所开邗沟——邗城故地在今扬州市西北蜀冈之上，当时长江偏北流，经蜀冈之下。吴开邗沟后又开菏水，战国魏开鸿沟，邗城由此与黄河流域往还。隋唐转运江南粮食，扬州空前发展；唐代不仅是全国最著名经济都会，还是对外贸易口岸。盐业也是繁荣要因。元明清以北京为都、开南北大运河，扬州继续繁荣；清末黄河决口、运道受阻，粮食改由海路，运河失修，扬州立即萧条。'},
+    {id:'shanghai',group:'market',name:'上海',pos:[31.23,121.47],short:'长三角富庶加海外贸易，后来居上。',
+      desc:'作者指出：“长三角的富庶加上海外贸易的便捷，上海后来居上，超过扬州成为全国最大的经济都会。”公元1685年（清康熙二十四年）在上海设置江海关，标志上海发展进入新阶段，成为全国最重要的海港城市；解放前已是全国最大的工商业城市。就全书逻辑而言，上海代表经济重心由黄河流域—长江流域—沿海的第三阶段。'},
+    {id:'lhasa',group:'frontier',name:'拉萨',pos:[29.65,91.12],short:'唐代吐蕃都城；高原政治文化经济中心。',
+      desc:'西藏高原上的拉萨远在唐代初年已成为吐蕃都城，唐代拉萨有相当规模，尤以布达拉宫城闻名。从那时到现在，拉萨一直是西藏地区政治、文化和经济的中心。作者将其列入“祖国的历史名城”，是把边疆民族政权中心与中原王朝都城放在同一国家历史地理框架中叙述。'}
+  ];
+  const styles={}, markerStyles={};
+  cities.forEach(c=>{
+    const color=groups[c.group].color;
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30"><rect x="1" y="1" width="118" height="28" rx="7" fill="#ffffff" stroke="'+color+'" stroke-width="1.6"/><circle cx="16" cy="15" r="9" fill="'+color+'"/><text x="32" y="20" font-size="13" font-family="Microsoft YaHei,Arial" fill="'+color+'">'+c.name+'</text></svg>';
+    markerStyles[c.id]=new TMap.MarkerStyle({width:120,height:30,anchor:{x:60,y:15},src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  });
+  const markers=new TMap.MultiMarker({map,styles:markerStyles,geometries:[]});
+  let infoWindow=null;
+  function showInfo(pos,html){ if(infoWindow) infoWindow.close(); infoWindow=new TMap.InfoWindow({map:map,position:pos,content:html,offset:{x:0,y:-18}}); infoWindow.open(); }
+  let mode='全部';
+  function applyFilter(name){
+    mode=name;
+    const list=name==='全部'?cities:cities.filter(c=>c.group===name);
+    markers.setGeometries(list.map(c=>({id:c.id,styleId:c.id,position:new TMap.LatLng(c.pos[0],c.pos[1]),properties:{title:c.name,desc:c.desc}})));
+    document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.mode===name));
+    if(infoWindow) infoWindow.close();
+    const bounds=new TMap.LatLngBounds();
+    list.forEach(c=>bounds.extend(new TMap.LatLng(c.pos[0],c.pos[1])));
+    if(bounds && typeof bounds.isEmpty==='function' && !bounds.isEmpty()) map.fitBounds(bounds,{padding:80});
+  }
+  const fb=document.getElementById('filters');
+  ['全部'].concat(Object.keys(groups).map(k=>groups[k].name)).forEach(label=>{
+    const key=label==='古都'?'capital':label==='工商都会'?'market':label==='边疆中心'?'frontier':'全部';
+    const b=document.createElement('button'); b.textContent=label; b.dataset.mode=key; b.onclick=()=>applyFilter(key); fb.appendChild(b);
+  });
+  const lb=document.getElementById('list');
+  cities.forEach(c=>{
+    const el=document.createElement('div'); el.className='item'; el.style.borderLeftColor=groups[c.group].color;
+    el.innerHTML='<h2>'+c.name+' · '+groups[c.group].name+'</h2><p>'+c.short+'</p>';
+    el.onclick=()=>{ applyFilter(c.group); showInfo(new TMap.LatLng(c.pos[0],c.pos[1]),'<b>'+c.name+'</b><br>'+c.desc); };
+    lb.appendChild(el);
+  });
+  markers.on('click',evt=>{ const p=evt.geometry.properties; showInfo(evt.geometry.position,'<b>'+p.title+'</b><br>'+p.desc); });
+  applyFilter('全部');
+})();
+</script>
+</body>
+</html>

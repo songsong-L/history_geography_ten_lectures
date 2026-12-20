@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《历史地理学十讲》十讲分析与可视化总览</title>
+<style>
+  html,body{margin:0;padding:0;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;background:#f4f4f4;}
+  #layout{display:flex;min-height:100vh;}
+  #nav{width:238px;flex:0 0 238px;background:#2c3e50;color:#ecf0f1;position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 0;box-sizing:border-box;}
+  #nav h1{font-size:16px;margin:0 24px 6px;font-weight:600;line-height:1.5;}
+  #nav .sub{font-size:11px;color:#95a5a6;margin:0 24px 18px;line-height:1.5;}
+  #nav a{display:block;padding:9px 24px;font-size:12px;color:#dfe6e9;text-decoration:none;border-left:3px solid transparent;line-height:1.45;}
+  #nav a:hover{background:#34495e;border-left-color:#e67e22;color:#fff;}
+  #nav a.summary{margin-top:14px;border-top:1px solid #34495e;padding-top:14px;color:#f39c12;font-weight:600;}
+  #main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1300px;}
+  section{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:22px 26px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  section h2{font-size:19px;margin:0 0 4px;color:#2c3e50;border-bottom:2px solid #e67e22;padding-bottom:9px;}
+  section h3{font-size:14px;margin:18px 0 8px;color:#34495e;}
+  p{font-size:13px;line-height:1.85;color:#444;margin:8px 0;}
+  .lead{font-size:13px;color:#777;margin:0 0 10px;}
+  .quote{background:#fdf6e3;border-left:3px solid #d4a017;padding:8px 12px;font-size:12px;line-height:1.7;color:#5a4a1e;margin:10px 0;border-radius:0 4px 4px 0;}
+  .viz{width:100%;height:560px;border:1px solid #dcdcdc;border-radius:6px;background:#fff;margin-top:10px;}
+  .viz-link{font-size:11px;color:#2980b9;text-decoration:none;margin-left:8px;}
+  .note{font-size:11px;color:#999;line-height:1.6;margin-top:8px;}
+  .summary-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start;}
+  svg{max-width:100%;}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;background:#eaf2f8;color:#2980b9;border-radius:10px;margin-right:6px;}
+  @media(max-width:900px){#nav{display:none}#main{padding:16px}.summary-grid{grid-template-columns:1fr}.viz{height:480px}}
+</style>
+</head>
+<body>
+<div id="layout">
+  <div id="nav">
+    <h1>《历史地理学十讲》<br>十讲分析与可视化</h1>
+    <div class="sub">史念海 著 · 长江文艺出版社</div>
+    <a href="#l1">第一讲　我国古今气候的同异</a>
+    <a href="#l2">第二讲　我国历史上人口的迁徙</a>
+    <a href="#l3">第三讲　统一的封建王朝的版图规模</a>
+    <a href="#l4">第四讲　都城营建及其演变</a>
+    <a href="#l5">第五讲　祖国的历史名城</a>
+    <a href="#l6">第六讲　春秋时代的交通道路</a>
+    <a href="#l7">第七讲　黄河流域再造与长三角</a>
+    <a href="#l8">第八讲　富饶经济地区的历史演变</a>
+    <a href="#l9">第九讲　河西与敦煌</a>
+    <a href="#l10">第十讲　黄土高原生态失衡</a>
+    <a href="#summary" class="summary">总结：地理与历史的关系</a>
+  </div>
+  <div id="main">
+
+    <section id="l1">
+      <h2>第一讲　我国古今气候的同异</h2>
+      <div class="lead">关键词：物候证据 · 冷暖干湿波动 · 以当时环境解释历史</div>
+      <p>这一讲不是写气候史，而是给历史地理学立方法。作者用象、竹、梅的北界移动，配合正史、方志、农书、甲骨与《诗经》，把先秦至宋元黄河流域的冷暖排成定性序列：商代温暖（殷墟有象、犀），西周初转寒，春秋战国复暖，两汉至南北朝转寒，隋唐回暖，宋以后又寒；干湿线则在公元 1000 年前后和元初有两次转折。</p>
+      <p><b>分析要点：</b>史念海的版本与竺可桢曲线有分歧——他据《氾胜之书》种麦时节认为西汉已开始转寒，并反对单凭竹、橘、漆证明秦汉温暖，因为竹在冷暖期都存在。他真正反对的是两种偷懒：拿今天环境想象古代，以及拿某年酷寒冒充一个时代的气候。</p>
+      <div class="quote">“论述气候的有关影响，是应该以当时的气候作为依据的。以今论古或以古论今，都是不恰当的。”</div>
+      <h3>可视化：冷暖与干湿定性波动曲线</h3>
+      <svg viewBox="0 0 900 360" width="100%" height="340" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="900" height="360" fill="#ffffff"/>
+        <g stroke="#e8e8e8" stroke-width="1">
+          <line x1="80" y1="50" x2="860" y2="50"/><line x1="80" y1="105" x2="860" y2="105"/>
+          <line x1="80" y1="160" x2="860" y2="160"/><line x1="80" y1="215" x2="860" y2="215"/>
+          <line x1="80" y1="270" x2="860" y2="270"/>
+        </g>
+        <line x1="80" y1="160" x2="860" y2="160" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="20" y="55" font-size="12" fill="#666">+3 暖/湿</text>
+        <text x="20" y="165" font-size="12" fill="#666">0</text>
+        <text x="20" y="275" font-size="12" fill="#666">−3 冷/干</text>
+        <line x1="80" y1="40" x2="80" y2="280" stroke="#666" stroke-width="1.5"/>
+        <line x1="80" y1="280" x2="860" y2="280" stroke="#666" stroke-width="1.5"/>
+        <polyline fill="none" stroke="#c0392b" stroke-width="3" points="110,50 218,215 326,105 434,215 542,270 650,105 758,215 840,270"/>
+        <polyline fill="none" stroke="#2980b9" stroke-width="3" stroke-dasharray="7 4" points="110,105 218,160 326,160 434,160 542,160 650,160 758,215 840,270"/>
+        <g fill="#c0392b">
+          <circle cx="110" cy="50" r="5"><title>商：暖（+3），象与犀牛出没于殷墟</title></circle>
+          <circle cx="218" cy="215" r="5"><title>西周：冷（−1），周初寒冷</title></circle>
+          <circle cx="326" cy="105" r="5"><title>春秋战国：暖（+2），梅树、竹分布北界偏北</title></circle>
+          <circle cx="434" cy="215" r="5"><title>秦汉：史念海判定西汉已转寒（−1）</title></circle>
+          <circle cx="542" cy="270" r="5"><title>魏晋南北朝：冷（−2），关中无梅、江汉俱冻</title></circle>
+          <circle cx="650" cy="105" r="5"><title>隋唐：暖（+2），关中梅橘成实</title></circle>
+          <circle cx="758" cy="215" r="5"><title>宋：冷（−1），北人初不识梅、太湖冰封</title></circle>
+          <circle cx="840" cy="270" r="5"><title>元：冷（−2），1309 年江南运河结冰</title></circle>
+        </g>
+        <g fill="#2980b9">
+          <circle cx="110" cy="105" r="4"><title>商：湿（+2）</title></circle>
+          <circle cx="218" cy="160" r="4"><title>西周：中性</title></circle>
+          <circle cx="326" cy="160" r="4"><title>春秋战国：中性偏湿</title></circle>
+          <circle cx="434" cy="160" r="4"><title>秦汉：中性</title></circle>
+          <circle cx="542" cy="160" r="4"><title>魏晋南北朝：中性</title></circle>
+          <circle cx="650" cy="160" r="4"><title>隋唐：偏湿</title></circle>
+          <circle cx="758" cy="215" r="4"><title>宋：公元 1000 年后湿润期短、干旱期长</title></circle>
+          <circle cx="840" cy="270" r="4"><title>元初：由湿转干的界线（古莲子 C14 与森林变化）</title></circle>
+        </g>
+        <g font-size="12" fill="#555" text-anchor="middle">
+          <text x="110" y="302">商</text><text x="218" y="302">西周</text><text x="326" y="302">春秋战国</text>
+          <text x="434" y="302">秦汉</text><text x="542" y="302">魏晋南北朝</text><text x="650" y="302">隋唐</text>
+          <text x="758" y="302">宋</text><text x="840" y="302">元</text>
+        </g>
+        <text x="110" y="330" font-size="11" fill="#999" text-anchor="middle">前16—前11世纪</text>
+        <text x="840" y="330" font-size="11" fill="#999" text-anchor="middle">14世纪</text>
+        <line x1="620" y1="20" x2="670" y2="20" stroke="#c0392b" stroke-width="3"/><text x="678" y="24" font-size="12" fill="#555">冷暖</text>
+        <line x1="730" y1="20" x2="780" y2="20" stroke="#2980b9" stroke-width="3" stroke-dasharray="7 4"/><text x="788" y="24" font-size="12" fill="#555">干湿</text>
+        <text x="470" y="352" font-size="11" fill="#999" text-anchor="middle">纵轴为定性等级，非实测气温；悬停查看物候与文献依据</text>
+      </svg>
+      <div class="note">此图依据史念海的判断折算为 −3～+3 等级，仅表现波动趋势，不代表逐年温度实测值。</div>
+    </section>
+
+    <section id="l2">
+      <h2>第二讲　我国历史上人口的迁徙</h2>
+      <div class="lead">关键词：永嘉南渡 · 安史南迁 · 靖康南奔 · 人口与经济重心</div>
+      <p>作者把人口迁徙视为历史地理的主线之一：秦汉“强干弱枝、移民实边”，东汉魏晋周边族类内徙，西晋末年永嘉之乱使中原人口南渡（约占北方原人口十分之六七），十六国霸主掠夺人口集中于都城，唐安史之乱后衣冠南迁，两宋之际南迁规模“竟达巨万”。</p>
+      <p><b>分析要点：</b>迁徙不是孤立事件，而是政治军事压力、边地生态与经济活动共同作用的结果。每一次大规模南渡都把北方人口、技术与财富带到江淮、江东、巴蜀、岭南，为后面几讲所说的“经济重心南移”提供人口基础。作者特别提醒，迁徙人口往往被强制集中于都城或边郡，形成特殊城市政治。</p>
+      <h3>可视化：六组迁徙路线交互地图 <a class="viz-link" href="history_population_migration_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="history_population_migration_map.html" title="人口迁徙路线图"></iframe>
+      <div class="note">箭头指示迁徙方向；古今地名按今地近似落点，路线为示意而非精确古道复原。底图为腾讯地图。</div>
+    </section>
+
+    <section id="l3">
+      <h2>第三讲　统一的封建王朝的版图规模</h2>
+      <div class="lead">关键词：国界伸缩 · 山脉河流 · 长城 · 模糊边界</div>
+      <p>这一讲讨论统一王朝疆域的伸缩：秦北据河为塞、南置三郡；西汉极盛达巴尔喀什湖；东汉至西晋北界内缩；隋唐极盛北越阴山、安西远至咸海；唐中后期西界退至弹筝峡、大渡水；宋失幽云；元包蒙古旧地；明西仅嘉峪关；清极盛兼有库页、中国台湾与南海诸岛，后期大量丧失。</p>
+      <p><b>分析要点：</b>作者刻意给“国界”降温——古代边界多是模糊地带，常依山脉、河流、长城形成过渡带，长城只是对自然条件的补充。疆域不是固定容器，而是随政治军事力量伸缩的变量；读史时不能用今天国界去套古代版图。</p>
+      <h3>可视化：历代版图伸缩示意 <a class="viz-link" href="unified_dynasty_territory_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="unified_dynasty_territory_map.html" title="历代版图伸缩示意图"></iframe>
+      <div class="note">色块为疆域范围示意，不是精确国界；可勾选叠加阴山、黄河、长江、大渡河与明长城。底图国界、中国台湾及南海诸岛按国家标准显示。</div>
+    </section>
+
+    <section id="l4">
+      <h2>第四讲　秦汉及以后各时期都城的营建及其演变</h2>
+      <div class="lead">关键词：咸阳—长安—洛阳—开封—临安—北京 · 继承旧基 · 中轴线</div>
+      <p>第四讲按九节铺开都城营建：秦咸阳与汉长安、隋唐长安、汉魏洛阳、隋唐洛阳、吴建业与东晋南朝建康、北宋开封、南宋临安、金中都与元大都、明清北京。作者关注的不是宫殿罗列，而是城址如何继承与改建：汉长安利用秦渭南宫室，隋唐长安上移龙首原，元大都弃金中都向东北另建，明北京压缩元大都北部、南扩并筑外城。</p>
+      <p><b>分析要点：</b>都城形态有一条清楚演变线——从汉长安因地形形成的“斗城”，到隋唐长安棋盘式里坊与承天门—朱雀门—明德门中轴，再到北宋开封坊墙瓦解、市肆沿街散布，作者据此判断“北宋开封城一变而为开放性城市”。水道漕运始终是关键：长安靠漕渠，洛阳靠阳渠与漕渠，开封靠汴河，北京靠通惠河与积水潭。</p>
+      <h3>可视化：十一处都城演变图 <a class="viz-link" href="capital_evolution_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="capital_evolution_map.html" title="都城营建与演变图"></iframe>
+      <div class="note">实线为同一都城体系内的城址迁移，金色箭头为政治中心东移／南渡／北归的大趋势。</div>
+    </section>
+
+    <section id="l5">
+      <h2>第五讲　祖国的历史名城</h2>
+      <div class="lead">关键词：咸阳长安 · 洛阳 · 北京 · 南京 · 扬州 · 上海 · 拉萨</div>
+      <p>第五讲把镜头从都城转向更广义的名城。咸阳、长安、洛阳、北京、南京是政治中心；扬州、上海是交通与商业都会；拉萨是高原政权中心。作者为每座城找地理理由：关中四塞与漕运矛盾、洛阳“天下之中”与漕运便利、北京山河环抱与游牧—农耕交接、南京钟山石头之固与长江天堑、扬州长江与运河交叉口、上海长三角与海贸、拉萨吐蕃都城。</p>
+      <p><b>分析要点：</b>这一讲和第四讲形成互补：第四讲看都城制度与布局，第五讲看城市兴衰的地理条件。特别值得注意的是作者把上海排在扬州之后，指出“长三角的富庶加上海外贸易的便捷，上海后来居上”，并提到 1685 年江海关——城市地位随交通技术与贸易格局改变而改变。</p>
+      <h3>可视化：七座历史名城分布 <a class="viz-link" href="famous_cities_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="famous_cities_map.html" title="历史名城分布图"></iframe>
+    </section>
+
+    <section id="l6">
+      <h2>第六讲　春秋时代的交通道路</h2>
+      <div class="lead">关键词：会盟征伐 · 太行南阳道 · 方城隘道 · 淮水线 · 邗沟菏水</div>
+      <p>作者从会盟、战争、使节和商业四条线索复原春秋交通网：齐桓公南伐楚渡汝水越方城、北伐山戎；晋文公重耳流亡绕行列国；晋楚城濮、邲、鄢陵三战都围绕郑国与申、方城展开；秦晋之间有殽函道与“泛舟之役”；吴楚交锋主要在淮水流域而非长江；吴开邗沟、菏水，是运河时代的开端。</p>
+      <p><b>分析要点：</b>交通道路不是抽象线条，而是山川隘口决定的选择：方城、大隧直辕冥阨（三关）、太行南端、殽函、淮汭都是地理节点。作者还用道路维修来观察政治——单襄公过陈见“道路不修、馆舍不整”即断言陈将亡，子产责晋不修道路，说明交通已是治理能力的指标。</p>
+      <h3>可视化：春秋交通道路网络 <a class="viz-link" href="spring_autumn_roads_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="spring_autumn_roads_map.html" title="春秋交通道路图"></iframe>
+      <div class="note">按霸主征伐、晋楚争霸、秦晋秦楚、吴楚淮水、运河开凿五组筛选；箭头示方向，古道走向为示意。</div>
+    </section>
+
+    <section id="l7">
+      <h2>第七讲　黄河流域经济地区的再造和长江三角洲的富庶</h2>
+      <div class="lead">关键词：关中水利 · 黄河下游 · 永济渠 · 通济渠 · 扬一益二</div>
+      <p>隋统一后黄河流域经济走出低谷，唐代在关中修郑白渠、刘公渠、龙首渠等，形成灌溉网；黄河下游南北地区成为隋唐前期财赋主要来源，河北富庶程度超过河南，丝织业中心亦在黄河下游。隋炀帝开永济渠贯通太行山东，开通济渠（汴河）沟通黄河与长江；安史之乱后河北藩镇割据，财赋改由江南供给，汴河成为唐朝生命线，扬州与开封随之繁荣。</p>
+      <p><b>分析要点：</b>本讲把“都城粮食问题”讲透了：关中虽富但平原狭小，皇帝不得不东赴洛阳就食，自称“逐粮天子”；漕运路线决定政治中心的移动方向。经济重心南移不是一句口号，而是具体到某条渠、某个仓、某次转运的数字变化——天宝八载河南正仓储粮 580 万石，义仓超千万石的只有河北、河南两道。</p>
+      <h3>可视化：运河、经济区与漕粮流向 <a class="viz-link" href="economic_shift_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="economic_shift_map.html" title="运河与经济区图"></iframe>
+    </section>
+
+    <section id="l8">
+      <h2>第八讲　富饶的经济地区的历史演变</h2>
+      <div class="lead">关键词：黄河流域 → 长江流域 → 沿海 · 经济重心南移 · 畸形繁荣</div>
+      <p>作者把富庶经济区的演变分成三大阶段：最早在黄河流域（关中、黄河下游南北），其次在长江流域（成都平原最早，继以江汉平原、太湖周边），后来转到沿海一带。关中与黄河下游因平原有限、战乱与生态变化相继衰落；长江流域借永嘉南渡与靖康南渡两次人口大迁移开发，明中叶户口远超黄河流域；鸦片战争后沿海因对外贸易兴起。</p>
+      <p><b>分析要点：</b>这一讲是全书的“经济地理总结”。作者并不把沿海繁荣写成单纯进步：帝国主义促使丝茶棉花等经济作物大量种植，粮食生产受影响，连太湖地区也要进口粮食，沿海繁荣“是畸形的”。这呼应第一讲的方法论——要看到特定历史条件下的人地关系，而不是用今天标准倒推。</p>
+      <h3>可视化：五个时期的经济区盛衰 <a class="viz-link" href="economic_regions_evolution_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="economic_regions_evolution_map.html" title="经济区演变图"></iframe>
+    </section>
+
+    <section id="l9">
+      <h2>第九讲　河西与敦煌</h2>
+      <div class="lead">关键词：河西四郡 · 祁连山与合黎山 · 农牧皆宜 · 敦煌门户</div>
+      <p>汉武帝置武威、张掖、酒泉、敦煌四郡，四郡在祁连山与合黎山之间呈弧形展开。作者梳理河西自然环境的两个特点——湖泽近两百年明显干涸、沙漠戈壁广大；又梳理族类更替：月氏、乌孙、匈奴、汉移民、吐蕃、回鹘、党项、蒙古、明清。西汉末河西户口约三十万，唐天宝十多万，清代近百万。河西农牧皆宜、盛产马匹，水利与扩田使其虽经战乱也少有严重粮荒。</p>
+      <p><b>分析要点：</b>敦煌因处于河西西端、西域与内地交通必经而繁荣，莫高窟始建于前秦。作者在此把“走廊”写成农耕与游牧的接触带：祁连山雪水滋养绿洲，山脉南北草场是屏障，而阙口众多的北山使隔断羌胡的企图难以完全实现。这是全书区域研究最细的一讲。</p>
+      <h3>可视化：河西走廊与敦煌 <a class="viz-link" href="hexi_dunhuang_map.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="hexi_dunhuang_map.html" title="河西与敦煌图"></iframe>
+    </section>
+
+    <section id="l10">
+      <h2>第十讲　历史时期黄土高原生态平衡的失调及其影响</h2>
+      <div class="lead">关键词：森林缩减 · 广种薄收 · 水土流失 · 恢复森林草原</div>
+      <p>黄土高原涉及甘肃、宁夏、陕西、山西、河南五省区，近三十万平方公里。历史早期遍布原始森林，黄河泥沙不大，西周时汾、渭、洛尚清；秦汉以前破坏有限，秦汉魏晋南北朝平原森林基本消失，隋唐破坏推向山区，明清以后达到难以恢复的程度。原因是农耕与战争对森林草原的过分破坏，加上广种薄收的耕作制度促成滥垦。</p>
+      <p><b>分析要点：</b>作者列出三大影响——沟壑增多、河流浑浊、沙漠扩大，并明确归因：“无计划无远见的人为破坏是其主要原因，所以恢复森林草原是治理黄土高原的当务之急。”与第七、八讲对照看尤其清楚：经济区转移不仅因为战乱和漕运，也因为原生环境的承载力被长期消耗。</p>
+      <h3>可视化：范围、演变阶段与影响 <a class="viz-link" href="loess_plateau_ecology.html" target="_blank">在新窗口打开</a></h3>
+      <iframe class="viz" src="loess_plateau_ecology.html" title="黄土高原生态示意图"></iframe>
+    </section>
+
+    <section id="summary">
+      <h2>总结：这些地理与历史的关系，说明了什么？</h2>
+      <div class="summary-grid">
+        <div>
+          <p>把十讲连起来看，史念海要说明的不是“地理决定历史”，而是：<b>历史发生在具体地理环境之中，环境本身是变量，而且是历史进程的一部分。</b>气候在变，植被在变，河道在变，人口在流动，经济区在转移，城市在兴废，生态在退化——它们与王朝兴衰、战争、制度、交通相互纠缠。</p>
+          <p>十讲可以压成五条互动链：</p>
+          <p><span class="tag">1</span><b>环境是变量</b>：商代有象、唐代关中有梅橘、宋以后太湖冰封；黄河流域由暖湿转冷干，黄土高原由森林变沟壑。同一个地点在不同朝代不是同一个自然世界。</p>
+          <p><span class="tag">2</span><b>人口连接环境与经济</b>：永嘉、安史、靖康三次南渡把北方人口带到江淮、江东、太湖，为经济重心南移提供劳动力与技术；反过来，关中承载不了都城人口，才必须依靠漕运。</p>
+          <p><span class="tag">3</span><b>政治中心随交通与供给移动</b>：长安（关中四塞＋漕渠）→ 洛阳（天下之中＋运河）→ 开封（汴河漕运）→ 临安（江南财赋）→ 北京（幽燕门户＋大运河）。第四、第五、第七讲合起来就是这条线的完整证据。</p>
+          <p><span class="tag">4</span><b>边界与通道塑造历史</b>：第三讲的山脉、河流、长城，第六讲的方城、殽函、淮汭，第九讲的祁连山与河西走廊，都说明历史活动沿着地理通道展开，也在地理阻隔处停顿。</p>
+          <p><span class="tag">5</span><b>人也会反过来改变地理</b>：第十讲最沉重——农耕、战争、滥垦使黄土高原森林消失、黄河浑浊、沙漠扩大。这是全书“经世致用”的落点。</p>
+          <div class="quote">全书的方法论底线：<b>“以今论古或以古论今，都是不恰当的。”</b>解释历史，必须回到当时的气候、植被、水道、交通与经济条件中去；但作者也反对气候决定论或环境决定论——他给的是背景与约束，不是单因解释。</div>
+        </div>
+        <div>
+          <h3>十讲关系总图</h3>
+          <svg viewBox="0 0 460 460" width="100%" height="430" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="sarrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#95a5a6"/></marker>
+            </defs>
+            <circle cx="230" cy="230" r="76" fill="#fdf2e9" stroke="#e67e22" stroke-width="3"/>
+            <text x="230" y="218" text-anchor="middle" font-size="17" fill="#c0392b" font-weight="bold">历史进程</text>
+            <text x="230" y="242" text-anchor="middle" font-size="11" fill="#7f8c8d">王朝 · 战争 · 制度 · 人口</text>
+            <g font-size="12" font-family="Microsoft YaHei,Arial">
+              <g><rect x="170" y="10" width="120" height="42" rx="8" fill="#fdecea" stroke="#c0392b"/><text x="230" y="36" text-anchor="middle" fill="#c0392b">气候（变量）</text></g>
+              <g><rect x="300" y="95" width="140" height="42" rx="8" fill="#eafaf1" stroke="#27ae60"/><text x="370" y="121" text-anchor="middle" fill="#27ae60">人口（流动）</text></g>
+              <g><rect x="310" y="320" width="130" height="42" rx="8" fill="#f4ecf7" stroke="#8e44ad"/><text x="375" y="346" text-anchor="middle" fill="#8e44ad">版图（伸缩）</text></g>
+              <g><rect x="170" y="405" width="120" height="42" rx="8" fill="#fef9e7" stroke="#d4a017"/><text x="230" y="431" text-anchor="middle" fill="#b8860b">都城（选址）</text></g>
+              <g><rect x="20" y="320" width="130" height="42" rx="8" fill="#eaf2f8" stroke="#2980b9"/><text x="85" y="346" text-anchor="middle" fill="#2980b9">交通（通道）</text></g>
+              <g><rect x="10" y="95" width="140" height="42" rx="8" fill="#e8f8f5" stroke="#16a085"/><text x="80" y="121" text-anchor="middle" fill="#16a085">经济（重心）</text></g>
+            </g>
+            <g stroke="#95a5a6" stroke-width="2" marker-end="url(#sarrow)" fill="none">
+              <line x1="230" y1="52" x2="230" y2="150"/>
+              <line x1="300" y1="122" x2="290" y2="180"/>
+              <line x1="320" y1="330" x2="285" y2="275"/>
+              <line x1="230" y1="405" x2="230" y2="310"/>
+              <line x1="150" y1="330" x2="175" y2="275"/>
+              <line x1="150" y1="122" x2="175" y2="180"/>
+            </g>
+            <text x="230" y="300" text-anchor="middle" font-size="11" fill="#999">相互制约，非单向决定</text>
+            <g font-size="10" fill="#999" text-anchor="middle">
+              <text x="230" y="78">第一讲</text><text x="385" y="152">第二讲</text><text x="375" y="380">第三、四讲</text>
+              <text x="230" y="455">第四、五讲</text><text x="85" y="380">第六讲</text><text x="80" y="152">第七、八讲</text>
+            </g>
+          </svg>
+          <p class="note">中心为历史进程，外圈为六类地理条件：气候、人口、版图、都城、交通、经济；第九讲河西与第十讲生态分别提供区域案例与反向影响。</p>
+        </div>
+      </div>
+      <h3>一句话概括</h3>
+      <p style="font-size:15px;line-height:1.9"><b>《历史地理学十讲》用十个专题证明：历史不是发生在抽象空间里，而是在具体且不断变化的自然环境中展开；人地关系既约束历史，也被历史改变。读懂当时的地理，才能读懂当时的历史——这就是历史地理学的方法，也是它对现实的提醒。</b></p>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>

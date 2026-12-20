@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《春秋时代的交通道路》示意图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:350px;flex:0 0 350px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:12px;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:9px;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item:hover{background:#f0f0f0;}
+  .item h2{font-size:13px;margin:0 0 4px;font-weight:600;}
+  .item p{font-size:12px;color:#555;line-height:1.5;margin:0;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.6;border-top:1px solid #ddd;padding-top:10px;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>春秋时代的交通道路</h1>
+    <div class="note">据史念海《历史地理学十讲》第六讲整理。路线依据会盟、征伐、使节往返与运河开凿的记载复原方向；古今地名按今地近似落点，为示意而非精确古道。点击路线或城邑看原文依据。</div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+    <div class="legend">底图：腾讯地图 · 坐标系 GCJ-02 · 箭头示方向，颜色区分道路类型</div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', { zoom:6, center:new TMap.LatLng(34.2,113.5) });
+  const groups = {
+    hegemon:{name:'霸主征伐',color:'#c0392b'},
+    jinchu:{name:'晋楚争霸',color:'#2980b9'},
+    qinjin:{name:'秦晋秦楚',color:'#8e44ad'},
+    wuchu:{name:'吴楚淮水',color:'#27ae60'},
+    canal:{name:'运河开凿',color:'#e67e22'}
+  };
+  const routes = [
+    {id:'qiChu',group:'hegemon',name:'齐桓公南伐楚',desc:'齐桓公“南伐过楚，渡过汝水，越过方城”。方城为楚北阨塞，已近楚地。其会盟之地“有的在济水以北，也有的在淮水中游”，涉及地区相当广大；北伐则至山戎、令支、孤竹一带。',
+     path:[[36.8,118.5],[35.5,117.2],[34.0,114.8],[32.9,113.6],[32.0,112.8],[31.2,112.3]]},
+    {id:'anZhan',group:'hegemon',name:'齐晋鞌之战道',desc:'公元前589年晋师东行先经卫国，由南阳一道出师；由卫入齐境先到莘（今山东范县、冠县境），再东至靡笄（今济南长清），战于鞌（今济南附近）。晋师“循泰山之北和济水之南向齐都临淄进发”。',
+     path:[[35.65,111.45],[35.2,113.2],[35.75,115.0],[36.3,115.6],[36.6,117.0],[36.8,118.5]]},
+    {id:'jinCenter',group:'jinchu',name:'晋军太行南阳—中原道',desc:'晋国有事于中原，自都城绛越太行山至今河南沁阳一带的“南阳”（太行南、黄河北），再伐卫、伐曹，与楚战于城濮。晋文公曾以贿赂获得戎狄允许开通此道，“这条道路开通后，晋兵才能直下太行”。',
+     path:[[35.65,111.45],[35.2,113.2],[35.7,114.8],[35.3,115.7],[34.5,114.6],[34.4,113.7]]},
+    {id:'chuNorth',group:'jinchu',name:'楚北上申、方城道',desc:'楚经略中原必经申（今南阳），由申往北即方城、叶县。南阳西北为伏牛山脉、东南为桐柏山脉，方城附近形成隘道，楚在此设防。齐桓公伐楚时屈完称“楚方城以为城，汉水以为池”。',
+     path:[[30.35,112.2],[31.5,112.4],[32.99,112.46],[33.3,112.8],[33.6,113.4],[34.4,113.7]]},
+    {id:'chuEast',group:'jinchu',name:'楚东道桐柏三关',desc:'鄢陵战后楚师南归曾到瑕（今湖北随县附近），并非走申、方城一路，而是由鄢陵直南越桐柏山脉，经大隧、直辕、冥阨诸隘——即今河南信阳以南、湖北应山广水以北的大胜、武胜、平靖三关。作者指出此道“不如方城一道为便利”。',
+     path:[[34.4,113.7],[33.0,114.1],[32.1,113.9],[31.7,113.4],[31.0,112.9]]},
+    {id:'xiaoHan',group:'qinjin',name:'秦晋殽函东西道',desc:'由渭水流域东顺黄河南岸、越殽函险隘至中原，是古老道路：武王伐纣由此进兵，东周都雒亦由此迁徙，春秋往来更频繁。城濮战后秦晋围郑，郑人以“东道主”自任，即指此道。',
+     path:[[34.5,107.4],[34.5,109.2],[34.5,110.9],[34.7,112.45],[34.4,113.7]]},
+    {id:'fanZhou',group:'qinjin',name:'秦晋泛舟之役（汾渭黄河）',desc:'公元前647年秦输晋粟“自雍及绛相继于道路”，即利用汾水、渭水与黄河水道。秦都雍在渭水中游，晋都绛在浍水流域，循浍汾而下入黄河，运输虽迂回但可行。',
+     path:[[34.5,107.4],[34.6,109.5],[35.0,110.4],[35.6,111.45]]},
+    {id:'qinChu',group:'qinjin',name:'秦楚丹汉道',desc:'丹水、汉水流域为秦楚要路。秦晋曾攻鄀国，楚以申、息之兵援救；鲁文公时秦取得鄀地，秦楚接壤。春秋末年吴人入郢，秦师即由这条路南下援楚，出车五百乘，穿越秦岭，可见春秋末年道路已有相当规模。',
+     path:[[34.5,107.4],[33.8,109.0],[33.3,111.5],[31.7,112.2],[30.35,112.2]]},
+    {id:'wuChu',group:'wuchu',name:'吴楚争衡淮水线',desc:'作者指出吴楚交通“主要是在淮水流域，并非沿长江上下”。公元前506年吴人伐楚，“舍舟于淮汭”，再西至豫章与楚师夹汉而陈，战于大别、小别、柏举，长驱入郢。楚军东下亦由淮水，非沿江。',
+     path:[[31.3,120.6],[32.5,118.5],[32.4,116.3],[31.5,114.6],[30.8,113.0],[30.35,112.2]]},
+    {id:'wuEnvoy',group:'wuchu',name:'巫臣使吴道（假道于莒）',desc:'晋国为牵制楚，派申公巫臣由晋往吴，“假道于莒国”。莒在沭水上游、鲁国以东。作者认为绕道莒国非正途，是怕楚人劫持；正常通道应是徐国——吴季札历聘中原诸国往来都由徐，徐国（今安徽泗县附近）是东南与中原往来的孔道。',
+     path:[[35.65,111.45],[35.0,115.0],[35.2,118.0],[33.5,117.9],[31.3,120.6]]},
+    {id:'hanGou',group:'canal',name:'邗沟（吴，前486）',desc:'吴王夫差为北上争霸开凿邗沟，沟通长江与淮河。作者指出吴国“利用三江五湖的水网”，邗沟与邗城同时兴建，目的相同，关系密切。这是春秋末年交通的跨时代壮举。',
+     path:[[32.39,119.42],[33.0,119.3],[33.6,119.2]]},
+    {id:'heShui',group:'canal',name:'菏水（吴，商鲁之间）',desc:'吴国邗沟开通后，“再向北掘沟于商、鲁之间”。商即宋国（今河南商丘），鲁国在今山东曲阜；菏水连接济水与泗水，使长江水系与黄河水系进一步贯通。',
+     path:[[35.1,115.65],[35.0,116.2],[35.4,116.9],[35.6,117.0]]},
+    {id:'hongGou',group:'canal',name:'鸿沟（战国魏，延伸参照）',desc:'作者为说明邗城通过运河与黄河流域往还，提到战国时魏国开通鸿沟。鸿沟引黄河水经大梁（开封）东南通淮河，是春秋运河体系的后续发展。',
+     path:[[34.9,113.4],[34.8,114.3],[34.5,115.0]]}
+  ];
+  const cities = [
+    {id:'linzi',name:'齐·临淄',pos:[36.8,118.5],info:'齐国都城，霸主会盟与征伐的东方起点。'},
+    {id:'jiang',name:'晋·绛',pos:[35.65,111.45],info:'晋都，出兵中原经太行南阳道。'},
+    {id:'yong',name:'秦·雍',pos:[34.5,107.4],info:'秦都，殽函道与泛舟之役的起点。'},
+    {id:'ying',name:'楚·郢',pos:[30.35,112.2],info:'楚都，北上申方城与东下淮水的枢纽。'},
+    {id:'zheng',name:'郑·新郑',pos:[34.4,113.7],info:'地居中原冲要，晋楚争夺焦点，商业发达。'},
+    {id:'wei',name:'卫·濮阳',pos:[35.75,115.0],info:'城濮之战由晋伐曹卫引起；楚子入居申。'},
+    {id:'lu',name:'鲁·曲阜',pos:[35.6,117.0],info:'菏水沟通的终点之一。'},
+    {id:'song',name:'宋·商丘',pos:[35.1,115.65],info:'商鲁之间运河所经。'},
+    {id:'wu',name:'吴·苏州',pos:[31.3,120.6],info:'春秋末年兴起，开邗沟，与楚争衡淮水。'},
+    {id:'luoyi',name:'周·雒邑',pos:[34.68,112.45],info:'东西大道枢纽，武王伐纣、东周东迁所经。'},
+    {id:'shen',name:'申·南阳',pos:[32.99,112.46],info:'楚经略中原必经之路，北接方城隘道。'},
+    {id:'xu',name:'徐·泗县',pos:[33.5,117.9],info:'东南与中原往来孔道，吴季札聘中原由此。'}
+  ];
+  const styles={}, markerStyles={}, arrowStyles={};
+  const dirAngles=[0,45,90,135,180,225,270,315];
+  Object.keys(groups).forEach(g=>{
+    const color=groups[g].color;
+    styles[g]=new TMap.PolylineStyle({color:color,width:5,borderWidth:1,borderColor:'#ffffff',lineCap:'round',showArrow:true,arrowOptions:{space:70,width:11,height:13,color:color}});
+    dirAngles.forEach(deg=>{
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g transform="rotate('+deg+' 12 12)"><path d="M12 2 L20 20 L12 15 L4 20 Z" fill="'+color+'" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></g></svg>';
+      arrowStyles[g+'-'+deg]=new TMap.MarkerStyle({width:24,height:24,anchor:{x:12,y:12},src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    });
+  });
+  cities.forEach(c=>{
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="112" height="28"><rect x="1" y="1" width="110" height="26" rx="7" fill="#ffffff" stroke="#34495e" stroke-width="1.4"/><circle cx="14" cy="14" r="8" fill="#34495e"/><text x="29" y="19" font-size="12" font-family="Microsoft YaHei,Arial" fill="#2c3e50">'+c.name+'</text></svg>';
+    markerStyles[c.id]=new TMap.MarkerStyle({width:112,height:28,anchor:{x:56,y:14},src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  });
+  const lines=new TMap.MultiPolyline({map,styles:styles,geometries:[]});
+  const points=new TMap.MultiMarker({map,styles:markerStyles,geometries:[]});
+  const arrows=new TMap.MultiMarker({map,styles:arrowStyles,geometries:[]});
+  let infoWindow=null;
+  function showInfo(pos,html){ if(infoWindow) infoWindow.close(); infoWindow=new TMap.InfoWindow({map:map,position:pos,content:html,offset:{x:0,y:-18}}); infoWindow.open(); }
+  function bearing(a,b){ const dx=b[1]-a[1],dy=b[0]-a[0]; return (Math.atan2(dx,dy)*180/Math.PI+360)%360; }
+  function arrowAt(path){ const i=Math.max(0,Math.floor((path.length-1)/2)); const a=path[i],b=path[i+1]||path[i]; return {pos:[(a[0]+b[0])/2,(a[1]+b[1])/2],angle:bearing(a,b)}; }
+  let mode='全部';
+  function applyFilter(name){
+    mode=name;
+    const rs=name==='全部'?routes:routes.filter(r=>r.group===name);
+    const ls=[],ar=[];
+    rs.forEach(r=>{
+      ls.push({id:r.id,styleId:r.group,paths:r.path.map(p=>new TMap.LatLng(p[0],p[1])),properties:{title:r.name,desc:r.desc}});
+      const a=arrowAt(r.path),deg=dirAngles[Math.round(a.angle/45)%8];
+      ar.push({id:r.id+'-a',styleId:r.group+'-'+deg,position:new TMap.LatLng(a.pos[0],a.pos[1]),properties:{title:r.name+'（方向）',desc:r.desc}});
+    });
+    lines.setGeometries(ls); arrows.setGeometries(ar);
+    points.setGeometries(cities.map(c=>({id:c.id,styleId:c.id,position:new TMap.LatLng(c.pos[0],c.pos[1]),properties:{title:c.name,desc:c.info}})));
+    document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.mode===name));
+    if(infoWindow) infoWindow.close();
+    const bounds=new TMap.LatLngBounds();
+    ls.forEach(l=>l.paths.forEach(p=>bounds.extend(p)));
+    if(bounds && typeof bounds.isEmpty==='function' && !bounds.isEmpty()) map.fitBounds(bounds,{padding:70});
+  }
+  const fb=document.getElementById('filters');
+  ['全部'].concat(Object.keys(groups).map(k=>groups[k].name)).forEach(label=>{
+    const key=label==='霸主征伐'?'hegemon':label==='晋楚争霸'?'jinchu':label==='秦晋秦楚'?'qinjin':label==='吴楚淮水'?'wuchu':label==='运河开凿'?'canal':'全部';
+    const b=document.createElement('button'); b.textContent=label; b.dataset.mode=key; b.onclick=()=>applyFilter(key); fb.appendChild(b);
+  });
+  const lb=document.getElementById('list');
+  routes.forEach(r=>{
+    const el=document.createElement('div'); el.className='item'; el.style.borderLeftColor=groups[r.group].color;
+    el.innerHTML='<h2>'+r.name+'</h2><p>'+r.desc.slice(0,90)+'…</p>';
+    el.onclick=()=>applyFilter(r.group);
+    lb.appendChild(el);
+  });
+  lines.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.paths[0],'<b>'+p.title+'</b><br>'+p.desc);});
+  arrows.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.position,'<b>'+p.title+'</b><br>'+p.desc);});
+  points.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.position,'<b>'+p.title+'</b><br>'+p.desc);});
+  applyFilter('全部');
+})();
+</script>
+</body>
+</html>

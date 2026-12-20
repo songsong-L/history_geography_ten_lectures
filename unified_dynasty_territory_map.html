@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《统一的封建王朝的版图规模》示意图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:350px;flex:0 0 350px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:14px;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .toggle{font-size:12px;margin:8px 0 14px;display:flex;align-items:center;gap:6px;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:10px;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item:hover{background:#f0f0f0;}
+  .item h2{font-size:13px;margin:0 0 4px;font-weight:600;}
+  .item p{font-size:12px;color:#555;line-height:1.55;margin:0;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.6;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>统一王朝版图伸缩示意</h1>
+    <div class="note">据史念海《历史地理学十讲》第三讲整理。色块为疆域范围示意，不是精确国界；古代边界多为模糊地带，常依山脉、河流与长城。底图国界、中国台湾及南海诸岛按国家标准显示。</div>
+    <div class="filters" id="filters"></div>
+    <label class="toggle"><input type="checkbox" id="naturalToggle"> 显示自然边界与长城</label>
+    <div id="list"></div>
+    <div class="legend">底图：腾讯地图 · 坐标系 GCJ-02 · 虚线色块为历史疆域示意</div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', {
+    zoom: 4,
+    center: new TMap.LatLng(36.0, 105.0)
+  });
+
+  const dynasties = [
+    {
+      id:'qin', name:'秦', rgb:'192,57,43',
+      desc:'东至海滨并达朝鲜，西至临洮羌中，南至北向户，北据河为塞、傍阴山至辽东。前214年蒙恬逐匈奴，置九原郡；又取南粤，置南海、桂林、象郡。',
+      paths:[[[39.8,125.0],[40.0,119.0],[40.8,114.0],[40.5,110.0],[37.5,103.5],[34.0,103.5],[28.0,104.5],[22.5,107.0],[21.0,106.5],[23.0,113.0],[26.0,119.0],[31.0,122.0],[39.0,125.0]]]
+    },
+    {
+      id:'hanw', name:'西汉极盛', rgb:'52,152,219',
+      desc:'汉初疆域远小于秦，武帝后恢复阴山一线，取河西走廊设武威、张掖、酒泉、敦煌四郡；设西域都护府，版图达巴尔喀什湖畔；西南置益州等郡，东北置玄菟、乐浪。',
+      paths:[[[50,134],[42,127],[39,126],[30,122],[21,113],[17,107],[23,102],[28,101],[35,101],[40,94],[45,75],[47,88],[42,100],[40,109],[41,116],[44,124]]]
+    },
+    {
+      id:'hanjin', name:'东汉至西晋', rgb:'127,140,141',
+      desc:'北界不断南缩，内徙金城、陇西、上郡、安定、北地诸郡；曹操省云中、定襄、五原、朔方四郡。西晋北界仅稍越雁门关，南方则与两汉略同。',
+      paths:[[[41,124],[39,122],[30,121],[22,110],[18,107],[24,101],[30,101],[36,104],[37,109],[38,113],[40,118]]]
+    },
+    {
+      id:'suitang', name:'隋唐极盛', rgb:'39,174,96',
+      desc:'北越阴山达贝加尔湖，设单于、安北都护府；西北安西、北庭两都护府远至巴尔喀什湖、咸海；东北安东都护府设于平壤；南设交州，西南仅至蜻蛉河一带。',
+      paths:[[[52,120],[50,135],[42,127],[39,126],[30,122],[21,106],[25,100],[30,85],[38,72],[45,70],[48,85],[52,100],[53,108]]]
+    },
+    {
+      id:'tanglate', name:'唐中后期', rgb:'230,126,34',
+      desc:'安史之乱后吐蕃夺陇右、河西。建中三年清水会盟，西界退至弹筝峡、清水县、同谷一线，南至大渡水；沙州、安西、北庭其后亦失。南诏势力北抵大渡河畔。',
+      paths:[[[40,116],[39,122],[30,121],[22,108],[28,103],[35,106],[37,110],[39,113]]]
+    },
+    {
+      id:'song', name:'宋', rgb:'142,68,173',
+      desc:'幽云十六州丧失，河北仅凭瓦桥、益津、草桥三关与白沟塘泺防守；西北受西夏侵扰，后复熙河、兰州、湟水；西南止于大渡河，交趾已独立，邕州以西为边界。',
+      paths:[[[39,116],[37,112],[36,103],[29,103],[22,108],[23,115],[30,121],[36,121]]]
+    },
+    {
+      id:'yuan', name:'元', rgb:'241,196,15',
+      desc:'岭北行省包有阴山以北蒙古旧地，东至黑龙江下游；征东行省设于朝鲜半岛高丽国境；西南隋唐未列入版图的族居地区多设行省。青海、西藏虽未设行省，吐蕃实际服从元朝统治。',
+      paths:[[[52,100],[50,135],[42,127],[37,127],[28,122],[22,108],[25,100],[30,85],[38,73],[45,75],[50,90]]]
+    },
+    {
+      id:'ming', name:'明', rgb:'52,73,94',
+      desc:'初设努儿干都司控制黑龙江入海口，大宁、开平、东胜为北方屏藩；后努儿干都司废、诸卫内撤，河套成为游牧区。西仅至嘉峪关与湟水流域，西南保持云贵，曾一度取得安南后放弃。',
+      paths:[[[43,123],[42,117],[40,115],[40,100],[36,102],[25,102],[22,108],[30,121],[38,122]]]
+    },
+    {
+      id:'qingpeak', name:'清极盛', rgb:'231,76,60',
+      desc:'起于白山黑水，兼有库页岛。北循外兴安岭、蒙古北部、萨彦岭至巴尔喀什湖、葱岭西部，东南循喜马拉雅至伊洛瓦底江上游；东有混同江、乌苏里江以东沿海，并兼有中国台湾、海南及南海诸岛。',
+      paths:[[[54,142],[53,120],[52,95],[46,75],[39,73],[28,85],[25,97],[22,108],[30,121],[45,135],[50,140]]]
+    },
+    {
+      id:'qinglate', name:'清后期', rgb:'149,165,166',
+      desc:'黑龙江以北、乌苏里江以东先后失去；西北原界在巴尔喀什湖外，后来连伊犁河的中下游及其南北各处也失去，疆土较极盛时大幅蹙缩。',
+      paths:[[[48,135],[47,128],[42,125],[35,122],[23,113],[22,108],[28,100],[40,80],[44,82],[48,95],[50,112]]]
+    }
+  ];
+
+  const natural = [
+    { name:'阴山', color:'#7f8c8d', desc:'秦汉以来的北部天然屏障，秦据河为塞、傍阴山至辽东。', path:[[40.8,106],[41.0,110],[40.6,113]] },
+    { name:'黄河', color:'#3498db', desc:'王朝北界常"据河为塞"，也是分割农牧的重要河流。', path:[[36,103],[37,106],[38.5,109],[40,110],[39,112],[35,113],[34.8,118]] },
+    { name:'长江', color:'#3498db', desc:'南北政权对峙时常凭江守御，也是经济重心南移的轴带。', path:[[33,104],[30,107],[30.5,110],[30.6,114],[31.5,119],[32,121]] },
+    { name:'大渡河', color:'#3498db', desc:'唐宋西南边界常止于此，吐蕃、南诏势力曾北抵河畔。', path:[[31.5,102],[29.5,103],[28.5,103.5]] },
+    { name:'明长城（边墙）', color:'#8e44ad', desc:'西起嘉峪关，东至山海关，是人工补苴自然边界的典型。', path:[[39.8,98.3],[40.5,103],[40.8,108],[40.2,113],[40.6,116],[40.0,119.8]] }
+  ];
+
+  const styles = {};
+  dynasties.forEach(d=>{
+    styles[d.id] = new TMap.PolygonStyle({
+      color:'rgba('+d.rgb+',0.10)',
+      showBorder:true,
+      borderColor:'rgb('+d.rgb+')',
+      borderWidth:2
+    });
+    styles[d.id+'-active'] = new TMap.PolygonStyle({
+      color:'rgba('+d.rgb+',0.34)',
+      showBorder:true,
+      borderColor:'rgb('+d.rgb+')',
+      borderWidth:3
+    });
+  });
+
+  const labelStyles = {};
+  dynasties.forEach(d=>{
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24"><rect x="1" y="1" width="94" height="22" rx="6" fill="#ffffff" stroke="rgb('+d.rgb+')" stroke-width="1.5"/><text x="48" y="16" text-anchor="middle" font-size="12" font-family="Microsoft YaHei,Arial" fill="rgb('+d.rgb+')">'+d.name+'</text></svg>';
+    labelStyles[d.id] = new TMap.MarkerStyle({
+      width:96, height:24, anchor:{x:48,y:12},
+      src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+    });
+  });
+
+  const naturalStyles = {};
+  natural.forEach((n,i)=>{
+    naturalStyles['n'+i] = new TMap.PolylineStyle({
+      color:n.color, width:3, borderWidth:1, borderColor:'#ffffff',
+      lineCap:'round', showArrow:false
+    });
+  });
+
+  const polygons = new TMap.MultiPolygon({ map, styles: styles, geometries: [] });
+  const labels = new TMap.MultiMarker({ map, styles: labelStyles, geometries: [] });
+  const naturalLines = new TMap.MultiPolyline({ map, styles: naturalStyles, geometries: [] });
+  let infoWindow = null;
+  let selected = '叠加总览';
+
+  function showInfo(pos, html){
+    if(infoWindow) infoWindow.close();
+    infoWindow = new TMap.InfoWindow({ map:map, position:pos, content:html, offset:{x:0,y:-18} });
+    infoWindow.open();
+  }
+  function centroid(path){
+    let lat=0,lng=0;
+    path.forEach(p=>{lat+=p[0];lng+=p[1];});
+    return new TMap.LatLng(lat/path.length, lng/path.length);
+  }
+  function buildGeometries(){
+    const polys=[], labs=[], lines=[];
+    dynasties.forEach(d=>{
+      const sid = selected==='叠加总览' ? d.id : (selected===d.name ? d.id+'-active' : d.id);
+      d.paths.forEach((path,i)=>{
+        polys.push({ id:d.id+'-'+i, styleId:sid,
+          paths:path.map(p=>new TMap.LatLng(p[0],p[1])),
+          properties:{ title:d.name, desc:d.desc } });
+      });
+      labs.push({ id:d.id+'-label', styleId:d.id,
+        position:centroid(d.paths[0]),
+        properties:{ title:d.name, desc:d.desc } });
+    });
+    natural.forEach((n,i)=>{
+      lines.push({ id:'n'+i, styleId:'n'+i,
+        paths:n.path.map(p=>new TMap.LatLng(p[0],p[1])),
+        properties:{ title:n.name, desc:n.desc } });
+    });
+    return { polys, labs, lines };
+  }
+  function applyFilter(name){
+    selected = name;
+    const g = buildGeometries();
+    polygons.setGeometries(g.polys);
+    labels.setGeometries(g.labs);
+    naturalLines.setGeometries(document.getElementById('naturalToggle').checked ? g.lines : []);
+    document.querySelectorAll('#filters button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.name===name);
+    });
+    if(infoWindow) infoWindow.close();
+    if(name!=='叠加总览'){
+      const d = dynasties.find(x=>x.name===name);
+      const bounds = new TMap.LatLngBounds();
+      d.paths.forEach(path=>path.forEach(p=>bounds.extend(new TMap.LatLng(p[0],p[1]))));
+      if(bounds && typeof bounds.isEmpty==='function' && !bounds.isEmpty()) map.fitBounds(bounds,{padding:80});
+    } else {
+      map.setCenter(new TMap.LatLng(36.0,105.0));
+      map.setZoom(4);
+    }
+  }
+
+  const filterBox = document.getElementById('filters');
+  ['叠加总览'].concat(dynasties.map(d=>d.name)).forEach(n=>{
+    const b=document.createElement('button');
+    b.textContent=n; b.dataset.name=n;
+    b.onclick=()=>applyFilter(n);
+    filterBox.appendChild(b);
+  });
+
+  const listBox=document.getElementById('list');
+  dynasties.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='item';
+    el.style.borderLeftColor='rgb('+d.rgb+')';
+    el.innerHTML='<h2>'+d.name+'</h2><p>'+d.desc+'</p>';
+    el.onclick=()=>applyFilter(d.name);
+    listBox.appendChild(el);
+  });
+
+  document.getElementById('naturalToggle').onchange = e=>{
+    naturalLines.setGeometries(e.target.checked ? buildGeometries().lines : []);
+  };
+
+  polygons.on('click', evt=>{
+    const p=evt.geometry.properties;
+    showInfo(evt.geometry.paths[0], '<b>'+p.title+'</b><br>'+p.desc);
+  });
+  labels.on('click', evt=>{
+    const p=evt.geometry.properties;
+    showInfo(evt.geometry.position, '<b>'+p.title+'</b><br>'+p.desc);
+  });
+  naturalLines.on('click', evt=>{
+    const p=evt.geometry.properties;
+    showInfo(evt.geometry.paths[0], '<b>'+p.title+'</b><br>'+p.desc);
+  });
+
+  applyFilter('叠加总览');
+  naturalLines.setGeometries([]);
+})();
+</script>
+</body>
+</html>

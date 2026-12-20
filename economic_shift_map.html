@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《黄河流域经济地区的再造和长江三角洲的富庶》示意图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:360px;flex:0 0 360px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:12px;}
+  .key{background:#fff8e1;border-left:3px solid #d4a017;padding:8px 10px;font-size:12px;line-height:1.6;margin-bottom:12px;border-radius:0 4px 4px 0;color:#5a4a1e;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:9px;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item:hover{background:#f0f0f0;}
+  .item h2{font-size:13px;margin:0 0 4px;font-weight:600;}
+  .item p{font-size:12px;color:#555;line-height:1.5;margin:0;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.6;border-top:1px solid #ddd;padding-top:10px;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>黄河流域再造与长三角富庶</h1>
+    <div class="note">据史念海《历史地理学十讲》第七讲整理。色块为经济区示意，水道为隋唐运河与漕粮流向；古今地名按今地近似定位，点击可看原文依据与数字。</div>
+    <div class="key">核心矛盾：关中虽经水利再造而富庶，但平原狭小、粮食不足；黄河下游南北地区供给隋唐前期财赋，安史之乱后转由江南供给，通济渠（汴河）成为唐朝生命线。</div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+    <div class="legend">底图：腾讯地图 · 坐标系 GCJ-02 · 色块为经济区示意，非精确边界</div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', { zoom:5, center:new TMap.LatLng(33.5,113.0) });
+  const zones = [
+    {id:'guanzhong',rgb:'192,57,43',name:'关中平原',desc:'郑白渠、刘公渠、龙首渠及渭南诸渠形成灌溉网，长安居其中央。但平原西起陇山、东至黄河仅七八百里，南北更窄，粮食生产有限；隋初即开广通渠漕运关东粮食，唐帝甚至东赴洛阳就食，自嘲“逐粮天子”。',path:[[34.7,107.0],[34.7,110.4],[33.9,110.4],[33.9,107.0]]},
+    {id:'huanghe',rgb:'52,152,219',name:'黄河下游南北',desc:'隋初十三州转运粮食，多在今河南、山东；唐天宝八载河南正仓580万石、河东350余万石、关内河北各近200万石，义仓超千万石者仅河北、河南。黄河以北富庶程度超过河南，因河南长期为战场且黄河泛滥更烈。丝织业中心亦在黄河下游。',path:[[37.6,114.0],[37.6,119.6],[34.0,119.6],[34.0,114.0]]},
+    {id:'jiangnan',rgb:'39,174,96',name:'江南·太湖',desc:'“扬一益二”，扬州与成都为长江流域最大都会。安史之乱后河北藩镇割据，关中粮食供给被断，财赋被迫转由江南供给；通济渠成为生命线。江南丝织、茶叶与后来棉纺织兴起，太湖周围成为最发达经济区。',path:[[32.5,118.4],[32.5,122.1],[29.0,122.1],[29.0,118.4]]},
+    {id:'chengdu',rgb:'142,68,173',name:'成都平原',desc:'巴蜀战乱较少，农业经济破坏不多。北周很早就控制巴蜀，为灭北齐准备条件；唐初李渊先经略巴蜀以图粮食，只因秦岭巴山栈道不便运输，未能大规模依赖。成都与扬州并称“扬一益二”。',path:[[31.2,103.0],[31.2,104.8],[30.0,104.8],[30.0,103.0]]}
+  ];
+  const canals = [
+    {id:'guangtong',name:'广通渠',desc:'隋文帝开皇四年（584）开凿，引渭水漕运关东粮食接济长安。诏书称“京邑所居，五方辐凑”，须“方舟巨舫，晨昏漕运，沿溯不停”。',path:[[34.25,108.96],[34.5,109.6],[34.65,110.4]]},
+    {id:'yongji',name:'永济渠',desc:'隋大业四年（608）在太行山东开凿，南引沁水入河、沟通沁淇，循淇水北至涿郡（今北京），贯穿河北大平原。作者认为其目的在加强富庶农业地区与国都联系，并非专为征高丽。渠旁小渠众多，武阳郡（今大名）代替邺城繁荣。',path:[[35.0,113.4],[35.7,114.2],[36.3,114.4],[37.1,115.7],[38.5,116.0],[39.5,115.9]]},
+    {id:'tongji',name:'通济渠（汴河）',desc:'隋炀帝为连接东南富庶地区与首都而开凿，实现黄河、长江南北沟通，成为斜贯西北与东南的交通动脉。唐中后期藩镇割据，江南粮赋赖此运输，“通济渠便成了唐朝的生命线”。开封因汴河与水陆要津而繁荣，后梁、北宋因之建都。',path:[[34.7,112.45],[34.8,113.4],[34.8,114.31],[34.0,116.5],[33.0,118.3]]},
+    {id:'hangou',name:'邗沟',desc:'吴王夫差所开，沟通长江与淮河；隋唐转运江南粮食时与通济渠、江南运河连成体系，扬州正处交叉点。',path:[[33.6,119.0],[33.0,119.2],[32.39,119.42]]},
+    {id:'jiangnanCanal',name:'江南运河',desc:'连接扬州、镇江、苏州、杭州，是江南粮赋北运的最后一段，也使太湖地区各经济都会连成网络。',path:[[32.39,119.42],[32.2,119.45],[31.3,120.6],[30.27,120.16]]}
+  ];
+  const flows = [
+    {id:'flow1',name:'江南粮赋 → 汴河 → 开封／洛阳',desc:'安史之乱后，唐朝原来依靠关东供给的粮食和财赋被迫转由江南供给，通济渠成为生命线。北宋开封“百万兵民皆恃此为生”。',path:[[31.3,120.6],[32.39,119.42],[33.0,118.3],[34.8,114.31],[34.7,112.45]]},
+    {id:'flow2',name:'河北粮储 → 永济渠 → 涿郡',desc:'永济渠旁清河“聚江淮钱帛，以赡北军，号为天下北库”；安禄山利用幽州积贮起兵，颜真卿凭清河钱帛抵抗。',path:[[36.3,114.4],[37.1,115.7],[38.5,116.0],[39.5,115.9]]},
+    {id:'flow3',name:'关东粮食 → 广通渠 → 长安',desc:'隋初灭陈前，关中粮食只能由黄河下游运来；十三州置丁转运，卫、洛、陕、华四州设仓。',path:[[34.8,114.31],[34.7,112.45],[34.65,110.4],[34.5,109.6],[34.25,108.96]]}
+  ];
+  const cities = [
+    {id:'changan',name:'长安',pos:[34.25,108.96],info:'隋唐都城，关中灌溉网中心；粮食不足，依赖关东、江南接济。'},
+    {id:'luoyang',name:'洛阳',pos:[34.68,112.45],info:'隋唐东都，通济渠起点；唐帝就食洛阳。'},
+    {id:'kaifeng',name:'开封',pos:[34.80,114.31],info:'汴河与永济渠等渠交汇，水陆交通中心；后梁、北宋建都。'},
+    {id:'yangzhou',name:'扬州',pos:[32.39,119.42],info:'长江与运河交叉处，唐代全国第一商业都市与对外贸易口岸。'},
+    {id:'chengdu',name:'成都',pos:[30.67,104.07],info:'“扬一益二”，长江流域最大都会之一。'},
+    {id:'zhuojun',name:'涿郡（北京）',pos:[39.90,116.40],info:'永济渠北端，边防重镇与积贮中心。'},
+    {id:'guangzhou',name:'广州',pos:[23.13,113.26],info:'第七讲专节“南海岸上的广州”，海外贸易港口。'}
+  ];
+  const zoneStyles={}, canalStyles={}, flowStyles={}, markerStyles={};
+  zones.forEach(z=>{
+    zoneStyles[z.id]=new TMap.PolygonStyle({color:'rgba('+z.rgb+',0.16)',showBorder:true,borderColor:'rgb('+z.rgb+')',borderWidth:2});
+    zoneStyles[z.id+'-a']=new TMap.PolygonStyle({color:'rgba('+z.rgb+',0.32)',showBorder:true,borderColor:'rgb('+z.rgb+')',borderWidth:3});
+  });
+  canals.forEach(c=>{canalStyles[c.id]=new TMap.PolylineStyle({color:'#2980b9',width:4,borderWidth:1,borderColor:'#ffffff',lineCap:'round',showArrow:true,arrowOptions:{space:70,width:10,height:12,color:'#2980b9'}});});
+  flows.forEach(f=>{flowStyles[f.id]=new TMap.PolylineStyle({color:'#d4a017',width:3,borderWidth:0,lineCap:'round',showArrow:true,arrowOptions:{space:80,width:11,height:13,color:'#d4a017'}});});
+  cities.forEach(c=>{
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="116" height="28"><rect x="1" y="1" width="114" height="26" rx="7" fill="#ffffff" stroke="#2c3e50" stroke-width="1.4"/><circle cx="14" cy="14" r="8" fill="#2c3e50"/><text x="29" y="19" font-size="12" font-family="Microsoft YaHei,Arial" fill="#2c3e50">'+c.name+'</text></svg>';
+    markerStyles[c.id]=new TMap.MarkerStyle({width:116,height:28,anchor:{x:58,y:14},src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  });
+  const polygons=new TMap.MultiPolygon({map,styles:zoneStyles,geometries:[]});
+  const canalLines=new TMap.MultiPolyline({map,styles:canalStyles,geometries:[]});
+  const flowLines=new TMap.MultiPolyline({map,styles:flowStyles,geometries:[]});
+  const markers=new TMap.MultiMarker({map,styles:markerStyles,geometries:[]});
+  let infoWindow=null;
+  function showInfo(pos,html){ if(infoWindow) infoWindow.close(); infoWindow=new TMap.InfoWindow({map:map,position:pos,content:html,offset:{x:0,y:-18}}); infoWindow.open(); }
+  let mode='全部';
+  function applyFilter(name){
+    mode=name;
+    const showZones=name==='全部'||name==='经济区';
+    const showCanals=name==='全部'||name==='运河';
+    const showFlows=name==='全部'||name==='粮食流向';
+    const zs=showZones?zones.map(z=>({id:z.id,styleId:name==='经济区'?z.id+'-a':z.id,paths:z.path.map(p=>new TMap.LatLng(p[0],p[1])),properties:{title:z.name,desc:z.desc}})):[];
+    const cs=showCanals?canals.map(c=>({id:c.id,styleId:c.id,paths:c.path.map(p=>new TMap.LatLng(p[0],p[1])),properties:{title:c.name,desc:c.desc}})):[];
+    const fs=showFlows?flows.map(f=>({id:f.id,styleId:f.id,paths:f.path.map(p=>new TMap.LatLng(p[0],p[1])),properties:{title:f.name,desc:f.desc}})):[];
+    polygons.setGeometries(zs); canalLines.setGeometries(cs); flowLines.setGeometries(fs);
+    markers.setGeometries(cities.map(c=>({id:c.id,styleId:c.id,position:new TMap.LatLng(c.pos[0],c.pos[1]),properties:{title:c.name,desc:c.info}})));
+    document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.mode===name));
+    if(infoWindow) infoWindow.close();
+    if(name==='全部'){ map.setCenter(new TMap.LatLng(33.5,113.0)); map.setZoom(5); }
+    else {
+      const bounds=new TMap.LatLngBounds();
+      zs.forEach(g=>g.paths.forEach(p=>bounds.extend(p))); cs.forEach(g=>g.paths.forEach(p=>bounds.extend(p))); fs.forEach(g=>g.paths.forEach(p=>bounds.extend(p)));
+      if(bounds && typeof bounds.isEmpty==='function' && !bounds.isEmpty()) map.fitBounds(bounds,{padding:70});
+    }
+  }
+  const fb=document.getElementById('filters');
+  ['全部','经济区','运河','粮食流向'].forEach(label=>{
+    const b=document.createElement('button'); b.textContent=label; b.dataset.mode=label; b.onclick=()=>applyFilter(label); fb.appendChild(b);
+  });
+  const lb=document.getElementById('list');
+  zones.forEach(z=>{ const el=document.createElement('div'); el.className='item'; el.style.borderLeftColor='rgb('+z.rgb+')'; el.innerHTML='<h2>'+z.name+'</h2><p>'+z.desc.slice(0,96)+'…</p>'; el.onclick=()=>applyFilter('经济区'); lb.appendChild(el); });
+  canals.forEach(c=>{ const el=document.createElement('div'); el.className='item'; el.style.borderLeftColor='#2980b9'; el.innerHTML='<h2>'+c.name+'</h2><p>'+c.desc.slice(0,96)+'…</p>'; el.onclick=()=>applyFilter('运河'); lb.appendChild(el); });
+  flows.forEach(f=>{ const el=document.createElement('div'); el.className='item'; el.style.borderLeftColor='#d4a017'; el.innerHTML='<h2>'+f.name+'</h2><p>'+f.desc.slice(0,96)+'…</p>'; el.onclick=()=>applyFilter('粮食流向'); lb.appendChild(el); });
+  polygons.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.paths[0],'<b>'+p.title+'</b><br>'+p.desc);});
+  canalLines.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.paths[0],'<b>'+p.title+'</b><br>'+p.desc);});
+  flowLines.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.paths[0],'<b>'+p.title+'</b><br>'+p.desc);});
+  markers.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.position,'<b>'+p.title+'</b><br>'+p.desc);});
+  applyFilter('全部');
+})();
+</script>
+</body>
+</html>

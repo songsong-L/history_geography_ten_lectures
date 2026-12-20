@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《富饶的经济地区的历史演变》示意图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:360px;flex:0 0 360px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:10px;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .trend{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:6px 8px;margin-bottom:12px;}
+  .trend-title{font-size:11px;color:#888;margin-bottom:2px;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:9px;background:#fff;border-radius:0 6px 6px 0;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item h2{font-size:13px;margin:0 0 4px;font-weight:600;}
+  .item p{font-size:12px;color:#555;line-height:1.5;margin:0;}
+  .period-desc{font-size:12px;line-height:1.65;color:#444;background:#fff8e1;border-left:3px solid #d4a017;padding:9px 11px;border-radius:0 4px 4px 0;margin-bottom:12px;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.6;border-top:1px solid #ddd;padding-top:10px;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>富饶经济地区的历史演变</h1>
+    <div class="note">据史念海《历史地理学十讲》第八讲整理。切换时期可看各经济区的盛衰；色块为范围示意，不是精确边界。</div>
+    <div class="trend">
+      <div class="trend-title">经济重心转移大势</div>
+      <svg viewBox="0 0 320 46" width="100%" height="46">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b8860b"/></marker></defs>
+        <rect x="2" y="8" width="88" height="30" rx="6" fill="#fdecea" stroke="#c0392b"/><text x="46" y="27" text-anchor="middle" font-size="12" fill="#c0392b" font-family="Microsoft YaHei">黄河流域</text>
+        <line x1="94" y1="23" x2="122" y2="23" stroke="#b8860b" stroke-width="2" marker-end="url(#ar)"/>
+        <rect x="126" y="8" width="88" height="30" rx="6" fill="#eafaf1" stroke="#27ae60"/><text x="170" y="27" text-anchor="middle" font-size="12" fill="#27ae60" font-family="Microsoft YaHei">长江流域</text>
+        <line x1="218" y1="23" x2="246" y2="23" stroke="#b8860b" stroke-width="2" marker-end="url(#ar)"/>
+        <rect x="250" y="8" width="66" height="30" rx="6" fill="#eaf2f8" stroke="#2980b9"/><text x="283" y="27" text-anchor="middle" font-size="12" fill="#2980b9" font-family="Microsoft YaHei">沿海</text>
+      </svg>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="period-desc" id="periodDesc"></div>
+    <div id="list"></div>
+    <div class="legend">底图：腾讯地图 · 坐标系 GCJ-02 · 深色为当期主要经济区</div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', { zoom:5, center:new TMap.LatLng(33.0,112.0) });
+  const regions = [
+    {id:'guanzhong',name:'关中平原',rgb:'192,57,43',path:[[34.7,107.0],[34.7,110.4],[33.9,110.4],[33.9,107.0]],
+      desc:'泾渭下游，农业发达，西周、秦、汉、唐相继建都。弱点是平原狭小、粮食产量有限，必须依靠外地支援；唐以后战争破坏与王朝迁移，关中衰落。'},
+    {id:'huanghe',name:'黄河下游南北',rgb:'230,126,34',path:[[37.6,114.0],[37.6,119.6],[34.0,119.6],[34.0,114.0]],
+      desc:'今河南、河北、山东一带，面积大于关中，唐中期以前是支援关中粮食的主要地区，丝织业质量数量全国第一。安史之乱后河北藩镇割据，关中供给被断，北宋以开封为都亦转而依靠江南，此区富庶程度显著降低。'},
+    {id:'chengdu',name:'成都平原',rgb:'142,68,173',path:[[31.2,103.0],[31.2,104.8],[30.0,104.8],[30.0,103.0]],
+      desc:'长江流域繁荣最早的地区。'},
+    {id:'jianghan',name:'江汉平原',rgb:'39,174,96',path:[[31.0,111.8],[31.0,115.5],[28.8,115.5],[28.8,111.8]],
+      desc:'洞庭湖南北的江汉平原，继成都平原之后兴起。'},
+    {id:'taihu',name:'太湖·长三角',rgb:'52,152,219',path:[[32.5,118.4],[32.5,122.1],[29.0,122.1],[29.0,118.4]],
+      desc:'长江下游最发达的经济区。气候更适合农业，但早期人口稀少；东晋永嘉之乱与南宋金人南侵两次大规模人口南迁后发展起来。明中叶长江流域户口远超黄河流域，水利、丝织、棉纺、制茶兴盛，形成南京、苏州、松江、杭州、嘉兴、湖州、上海等都会。'},
+    {id:'coast',name:'沿海经济带',rgb:'149,165,166',path:[[40.5,121.5],[40.5,124.0],[37.0,122.0],[30.5,122.0],[25.0,119.0],[22.0,114.0],[21.0,110.0],[23.0,113.0],[27.0,118.0],[33.0,120.0],[39.0,121.0]],
+      desc:'鸦片战争后沿海经济区兴起，领先内地。帝国主义促使丝、茶、棉花、大豆、油料、烟草等经济作物大量种植，沿海都会因对外贸易繁荣，但属畸形发展：粮食生产受影响，连太湖地区也需进口粮食。'}
+  ];
+  const periods = [
+    {id:'qinhan',name:'秦汉',active:['guanzhong','huanghe','chengdu'],desc:'经济地区最早形成于黄河流域，其次长江流域。关中与黄河下游南北是核心，成都平原在长江流域繁荣最早。'},
+    {id:'suitang',name:'隋唐',active:['guanzhong','huanghe','chengdu','jianghan','taihu'],desc:'黄河流域经济再造，关中水利恢复；通济渠沟通南北，江南兴起，“扬一益二”。安史之乱成为转折点：河北藩镇割据，关中供给被断。'},
+    {id:'songyuan',name:'宋元',active:['huanghe','chengdu','jianghan','taihu'],desc:'北宋以开封为都，转而依靠江南漕粮；黄河下游南北富庶程度显著降低。南宋偏安临安，太湖地区成为最发达经济区。'},
+    {id:'mingqing',name:'明清',active:['chengdu','jianghan','taihu','coast'],desc:'明中叶以后长江流域户口远超黄河流域。丝织、棉纺、制茶中心形成，南京、苏州、松江、杭州、嘉兴、湖州、上海等经济都会涌现；清代上海设江海关，逐渐成为最大工商业城市。'},
+    {id:'jindai',name:'近代',active:['coast','taihu'],desc:'鸦片战争后沿海一带兴起，领先内地。繁荣建立在对外贸易与经济作物上，属畸形发展，粮食反需进口。'}
+  ];
+  const ports = [
+    {id:'guangzhou',name:'广州',pos:[23.13,113.26],info:'南海岸上的广州，长期为对外贸易港口。'},
+    {id:'quanzhou',name:'泉州',pos:[24.87,118.68],info:'宋元时期海外贸易新兴港口城市。'},
+    {id:'shanghai',name:'上海',pos:[31.23,121.47],info:'1685年设江海关，后超过扬州成为全国最大工商业城市。'},
+    {id:'suzhou',name:'苏州',pos:[31.30,120.62],info:'太湖地区经济都会，丝织业中心。'},
+    {id:'hangzhou',name:'杭州',pos:[30.27,120.16],info:'南宋都城与江南经济都会。'}
+  ];
+  const styles={}, markerStyles={};
+  regions.forEach(r=>{
+    styles[r.id+'-on']=new TMap.PolygonStyle({color:'rgba('+r.rgb+',0.34)',showBorder:true,borderColor:'rgb('+r.rgb+')',borderWidth:3});
+    styles[r.id+'-off']=new TMap.PolygonStyle({color:'rgba('+r.rgb+',0.05)',showBorder:true,borderColor:'rgba('+r.rgb+',0.45)',borderWidth:1});
+  });
+  ports.forEach(p=>{
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="104" height="26"><rect x="1" y="1" width="102" height="24" rx="6" fill="#ffffff" stroke="#2980b9" stroke-width="1.3"/><circle cx="13" cy="13" r="7" fill="#2980b9"/><text x="26" y="18" font-size="12" font-family="Microsoft YaHei,Arial" fill="#2980b9">'+p.name+'</text></svg>';
+    markerStyles[p.id]=new TMap.MarkerStyle({width:104,height:26,anchor:{x:52,y:13},src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  });
+  const polygons=new TMap.MultiPolygon({map,styles:styles,geometries:[]});
+  const markers=new TMap.MultiMarker({map,styles:markerStyles,geometries:[]});
+  let infoWindow=null;
+  function showInfo(pos,html){ if(infoWindow) infoWindow.close(); infoWindow=new TMap.InfoWindow({map:map,position:pos,content:html,offset:{x:0,y:-18}}); infoWindow.open(); }
+  let mode='suitang';
+  function applyFilter(id){
+    mode=id;
+    const p=periods.find(x=>x.id===id);
+    polygons.setGeometries(regions.map(r=>({id:r.id,styleId:p.active.indexOf(r.id)>=0?r.id+'-on':r.id+'-off',paths:r.path.map(q=>new TMap.LatLng(q[0],q[1])),properties:{title:r.name,desc:r.desc}})));
+    document.getElementById('periodDesc').innerHTML='<b>'+p.name+'：</b>'+p.desc;
+    document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.mode===id));
+    if(infoWindow) infoWindow.close();
+    if(id==='qinhan'||id==='suitang'){ map.setCenter(new TMap.LatLng(33.0,112.0)); map.setZoom(5); }
+    else {
+      const bounds=new TMap.LatLngBounds();
+      regions.filter(r=>p.active.indexOf(r.id)>=0).forEach(r=>r.path.forEach(q=>bounds.extend(new TMap.LatLng(q[0],q[1]))));
+      if(bounds && typeof bounds.isEmpty==='function' && !bounds.isEmpty()) map.fitBounds(bounds,{padding:70});
+    }
+  }
+  const fb=document.getElementById('filters');
+  periods.forEach(p=>{ const b=document.createElement('button'); b.textContent=p.name; b.dataset.mode=p.id; b.onclick=()=>applyFilter(p.id); fb.appendChild(b); });
+  const lb=document.getElementById('list');
+  regions.forEach(r=>{
+    const el=document.createElement('div'); el.className='item'; el.style.borderLeftColor='rgb('+r.rgb+')';
+    el.innerHTML='<h2>'+r.name+'</h2><p>'+r.desc+'</p>'; lb.appendChild(el);
+  });
+  polygons.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.paths[0],'<b>'+p.title+'</b><br>'+p.desc);});
+  markers.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.position,'<b>'+p.title+'</b><br>'+p.desc);});
+  applyFilter('suitang');
+  markers.setGeometries(ports.map(p=>({id:p.id,styleId:p.id,position:new TMap.LatLng(p.pos[0],p.pos[1]),properties:{title:p.name,desc:p.info}})));
+})();
+</script>
+</body>
+</html>

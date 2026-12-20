@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《河西与敦煌》示意图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:360px;flex:0 0 360px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:10px;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .timeline{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:9px 11px;font-size:12px;line-height:1.7;color:#555;margin-bottom:12px;}
+  .timeline b{color:#8e44ad;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:9px;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item:hover{background:#f0f0f0;}
+  .item h2{font-size:13px;margin:0 0 4px;font-weight:600;}
+  .item p{font-size:12px;color:#555;line-height:1.5;margin:0;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.6;border-top:1px solid #ddd;padding-top:10px;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>河西与敦煌</h1>
+    <div class="note">据史念海《历史地理学十讲》第九讲整理。河西四郡自东南向西北呈弧形展开，处于祁连山与合黎山之间；古今地名按今地近似定位，点击可看原文依据。</div>
+    <div class="timeline"><b>族类与人口序列：</b>月氏、乌孙 → 匈奴 → 西汉浑邪王降、徙关东贫民（西汉末约30万）→ 永嘉之乱避难人口 → 南北朝锐减 → 唐天宝十多万 → 吐蕃 → 回鹘 → 党项（西夏）→ 蒙古 → 明清安定，清代近百万。</div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+    <div class="legend">底图：腾讯地图 · 坐标系 GCJ-02 · 走廊路线与山脊为示意</div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', { zoom:6, center:new TMap.LatLng(38.5,99.5) });
+  const route = {
+    id:'corridor', name:'河西四郡与通西域道',
+    desc:'汉武帝置武威、张掖、酒泉、敦煌四郡。四郡自陇西郡西北行依次可达，武威稍偏西北，张掖、酒泉更偏西北，敦煌与酒泉几乎东西相对，大体成为中间稍向北突出的弧形。敦煌居河西西端，是赴西域的门户，西域与内地交通必经敦煌。',
+    path:[[35.38,103.85],[36.4,103.2],[37.93,102.64],[38.93,100.45],[39.73,98.51],[40.14,94.66],[40.35,93.10]]
+  };
+  const mountains = [
+    {id:'qilian',name:'祁连山',color:'#27ae60',desc:'河西最大山，主峰海拔5924米，自敦煌蜿蜒至武威，堪称一方屏障。匈奴呼天为祁连。',path:[[37.2,102.7],[38.4,100.3],[39.2,98.0],[39.5,95.0]]},
+    {id:'heli',name:'合黎山等北山',color:'#7f8c8d',desc:'合黎山在今高台县北，海拔2504米，居于张掖与酒泉之间；其东西尚有龙首山、北山，但互不相连、阙口不少。汉唐经营河西，每谓借此隔断羌胡，阻挠青藏高原与瀚海南北游牧族类互相联系。',path:[[39.6,101.2],[39.8,100.0],[40.0,99.0],[40.2,97.8]]}
+  ];
+  const sites = [
+    {id:'longxi',name:'陇西郡（临洮）',pos:[35.38,103.85],info:'汉的西北边郡，治所在今甘肃临洮县。由此西北行依次可达河西四郡。'},
+    {id:'wuwei',name:'武威·姑臧',pos:[37.93,102.64],info:'河西四郡最东，姑臧城为河西繁荣城市之一。西汉中叶浑邪王降汉后，置五属国安置其众，并徙关东贫民填补空地。'},
+    {id:'zhangye',name:'张掖',pos:[38.93,100.45],info:'张掖县为河西繁荣城市。合黎山在其西北、今高台县北，海拔2504米。'},
+    {id:'jiuquan',name:'酒泉',pos:[39.73,98.51],info:'河西四郡之一。安史之乱后唐边防军东归平乱，吐蕃趁机夺取河西陇右地区。'},
+    {id:'dunhuang',name:'敦煌',pos:[40.14,94.66],info:'河西西端门户，赴西域必经。莫高窟始建于前秦。作者指出河西湖泊沼泽近两百年明显干涸消失，且有广大的沙漠戈壁；敦煌周边生态脆弱，水流锐减是其由辉煌走向没落的关键。'},
+    {id:'mogao',name:'莫高窟',pos:[40.04,94.80],info:'始建于前秦时期，是敦煌最著名的文化遗产。'},
+    {id:'yumenguan',name:'玉门关',pos:[40.35,93.10],info:'敦煌以西通西域道上的重要关隘，示意点位。'}
+  ];
+  const routeStyle=new TMap.PolylineStyle({color:'#c0392b',width:5,borderWidth:1,borderColor:'#ffffff',lineCap:'round',showArrow:true,arrowOptions:{space:75,width:12,height:14,color:'#c0392b'}});
+  const mStyles={};
+  mountains.forEach(m=>{mStyles[m.id]=new TMap.PolylineStyle({color:m.color,width:4,borderWidth:1,borderColor:'#ffffff',lineCap:'round',showArrow:false});});
+  const siteStyles={};
+  sites.forEach(s=>{
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="128" height="28"><rect x="1" y="1" width="126" height="26" rx="7" fill="#ffffff" stroke="#c0392b" stroke-width="1.4"/><circle cx="14" cy="14" r="8" fill="#c0392b"/><text x="29" y="19" font-size="12" font-family="Microsoft YaHei,Arial" fill="#c0392b">'+s.name+'</text></svg>';
+    siteStyles[s.id]=new TMap.MarkerStyle({width:128,height:28,anchor:{x:64,y:14},src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  });
+  const routeLine=new TMap.MultiPolyline({map,styles:{corridor:routeStyle},geometries:[]});
+  const mountainLines=new TMap.MultiPolyline({map,styles:mStyles,geometries:[]});
+  const markers=new TMap.MultiMarker({map,styles:siteStyles,geometries:[]});
+  let infoWindow=null;
+  function showInfo(pos,html){ if(infoWindow) infoWindow.close(); infoWindow=new TMap.InfoWindow({map:map,position:pos,content:html,offset:{x:0,y:-18}}); infoWindow.open(); }
+  let mode='全部';
+  function applyFilter(name){
+    mode=name;
+    const showRoute=name==='全部'||name==='通西域道'||name==='四郡城邑';
+    const showMountains=name==='全部'||name==='山川屏障';
+    const showSites=name==='全部'||name==='四郡城邑'||name==='民族与人口';
+    routeLine.setGeometries(showRoute?[{id:'corridor',styleId:'corridor',paths:route.path.map(p=>new TMap.LatLng(p[0],p[1])),properties:{title:route.name,desc:route.desc}}]:[]);
+    mountainLines.setGeometries(showMountains?mountains.map(m=>({id:m.id,styleId:m.id,paths:m.path.map(p=>new TMap.LatLng(p[0],p[1])),properties:{title:m.name,desc:m.desc}})):[]);
+    markers.setGeometries(showSites?sites.map(s=>({id:s.id,styleId:s.id,position:new TMap.LatLng(s.pos[0],s.pos[1]),properties:{title:s.name,desc:s.info}})):[]);
+    document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.mode===name));
+    if(infoWindow) infoWindow.close();
+    const bounds=new TMap.LatLngBounds();
+    route.path.forEach(p=>bounds.extend(new TMap.LatLng(p[0],p[1])));
+    if(bounds && typeof bounds.isEmpty==='function' && !bounds.isEmpty()) map.fitBounds(bounds,{padding:70});
+  }
+  const fb=document.getElementById('filters');
+  ['全部','四郡城邑','山川屏障','通西域道','民族与人口'].forEach(label=>{
+    const b=document.createElement('button'); b.textContent=label; b.dataset.mode=label; b.onclick=()=>applyFilter(label); fb.appendChild(b);
+  });
+  const lb=document.getElementById('list');
+  sites.forEach(s=>{
+    const el=document.createElement('div'); el.className='item'; el.style.borderLeftColor='#c0392b';
+    el.innerHTML='<h2>'+s.name+'</h2><p>'+s.info+'</p>'; lb.appendChild(el);
+  });
+  routeLine.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.paths[0],'<b>'+p.title+'</b><br>'+p.desc);});
+  mountainLines.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.paths[0],'<b>'+p.title+'</b><br>'+p.desc);});
+  markers.on('click',e=>{const p=e.geometry.properties;showInfo(e.geometry.position,'<b>'+p.title+'</b><br>'+p.desc);});
+  applyFilter('全部');
+})();
+</script>
+</body>
+</html>

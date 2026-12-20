@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《秦汉及以后各时期都城的营建及其演变》示意图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:360px;flex:0 0 360px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:12px;}
+  #panel .key{background:#fff8e1;border-left:3px solid #d4a017;padding:8px 10px;font-size:12px;line-height:1.6;margin-bottom:12px;border-radius:0 4px 4px 0;color:#5a4a1e;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .toggle{font-size:12px;margin:6px 0 14px;display:flex;align-items:center;gap:6px;color:#555;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:9px;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item:hover{background:#f0f0f0;}
+  .item h2{font-size:13px;margin:0 0 3px;font-weight:600;}
+  .item .era{font-size:11px;color:#999;margin:0 0 4px;}
+  .item p{font-size:12px;color:#555;line-height:1.5;margin:0;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.7;border-top:1px solid #ddd;padding-top:10px;}
+  .swatch{display:inline-block;width:22px;height:0;border-top:3px solid #333;vertical-align:middle;margin-right:5px;}
+  .swatch.gold{border-color:#b8860b;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>历代都城营建与演变</h1>
+    <div class="note">据史念海《历史地理学十讲》第四讲整理。圆点为都城近似位置，箭头表示城址迁移或政治中心转移；古今地名按今地近似落点，示意性质，不是精确城址复原。点击圆点或左侧条目可看原文依据。</div>
+    <div class="key">演变主线：关中长安 → 中原洛阳、开封 → 江南临安 → 幽燕北京；城市形态由封闭里坊转向开放街市，水道漕运始终是关键条件。</div>
+    <div class="filters" id="filters"></div>
+    <label class="toggle"><input type="checkbox" id="trendToggle" checked> 显示宏观中心转移（金色箭头）</label>
+    <div id="list"></div>
+    <div class="legend">
+      <div><span class="swatch"></span>实线：同一都城体系内的城址迁移</div>
+      <div><span class="swatch gold"></span>金色：政治中心东移／南渡／北归</div>
+      <div>底图：腾讯地图 · 坐标系 GCJ-02 · 颜色仅用于区分都城体系</div>
+    </div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', {
+    zoom: 5,
+    center: new TMap.LatLng(35.2, 112.5)
+  });
+
+  const groups = {
+    changan: { name:'关中长安', color:'#c0392b' },
+    luoyang: { name:'洛阳',     color:'#2980b9' },
+    jiankang:{ name:'建康',     color:'#27ae60' },
+    song:    { name:'开封·临安',color:'#e67e22' },
+    beijing: { name:'北京',     color:'#8e44ad' }
+  };
+  const TREND = '#b8860b';
+
+  const capitals = [
+    {
+      id:'xianyang', group:'changan', name:'秦咸阳', era:'前350—前207', pos:[34.33,108.71],
+      short:'渭水为轴，南向发展；项羽焚毁渭北宫室。',
+      desc:'秦孝公十二年（前350）始作咸阳，筑冀阙并徙都于此，初建当在渭水北岸近水处。始皇二十六年（前221）统一后“徙天下豪富于咸阳十二万”，城市突然扩大，诸庙、章台、上林及仿造的六国宫室分布于渭南与咸阳北坂。原文指出：“咸阳南濒渭水，北据高原。”项羽入关焚毁的只是渭水以北部分，并未触动渭南宫殿，所以阿房宫、兴乐宫后来都成为汉长安城建筑的一部分。考古至今未发现咸阳城墙，作者据“雍门南临渭水”等文献推测其当有城。'
+    },
+    {
+      id:'hanChang', group:'changan', name:'汉长安', era:'前200—582', pos:[34.30,108.88],
+      short:'就秦宫旧基而建；因渭水与龙首山形成“斗城”。',
+      desc:'渭北咸阳被焚后无法恢复，汉朝“只好利用渭水以南的宫殿，以此为基础再行扩大”。兴乐宫改为长乐宫，未央宫建于其西，两宫成为决定大政的中枢。城在渭水之南、龙首山下，“城濒渭水，筑城之时不免因水而曲折。城倚龙首山，山麓也难得整齐划下”，南北城墙曲折，被称为“斗城”。考古实测面积约36平方公里，四面12门、每面3门；城内有八街九陌、一百六十闾里与九市，六市在横桥大道之西、三市在东。通过城门的道路一般三股，中央为皇帝专用的驰道。明渠引泬水入城，穿未央宫、绕长乐宫北而出。'
+    },
+    {
+      id:'suiTangChang', group:'changan', name:'隋唐长安', era:'582—907', pos:[34.25,108.96],
+      short:'上移龙首原，宫城、皇城、外郭城三重相套。',
+      desc:'作者强调：“汉长安城只是一座城。隋唐长安城则是三座城合起来。”城址由渭水之滨、龙首原下上移到龙首原上，距渭水稍远。皇城为王朝政府，宫城为皇室宫殿，二者相连居北；外郭城为官吏、庶民与工商业者居住之所。外郭城东西十八里一百一十五步、南北十五里一百七十五步、周长六十七里；皇城南北7街、东西5街，外郭城南北14街、东西11街，共108坊，万年、长安两县各领54坊。承天门街与朱雀门街（天街）相衔接，构成中轴线；东市、西市各占两坊。龙首渠、清明渠、黄渠、永安渠引水入城，曲江即黄渠所储，永泰二年（766）又整顿漕渠运南山木炭入城。'
+    },
+    {
+      id:'hanWeiLuo', group:'luoyang', name:'汉魏洛阳', era:'25—534', pos:[34.73,112.62],
+      short:'在今洛阳东；南北二宫并立，北魏增至13门。',
+      desc:'城址在今洛阳市东与偃师、孟津毗邻处，与西周雒邑不同，更与后来西移的唐洛阳城有异。东汉、魏晋城制基本不改，北魏南迁后重建，多循魏晋旧规。东汉12门，北魏增置承明门为13门。东汉南、北二宫相距7里，中有复道相通，“两宫相连，南北悠长，隔绝东西”；曹魏只建北宫，宫址稍南移，北魏宫城正门为阊阖门，门前为铜驼街。景明二年（501）一次筑323坊，各周1200步。市由城内逐渐向洛水以南转移。作者特别指出其繁荣昌盛“水上交通的发达实为重要的原因”——张纯堰洛所开阳渠绕城并流入城内。'
+    },
+    {
+      id:'suiTangLuo', group:'luoyang', name:'隋唐洛阳', era:'隋—唐', pos:[34.67,112.45],
+      short:'西移并跨洛水南北；113坊，市依漕渠。',
+      desc:'“隋唐洛阳城位于汉魏洛阳城之西，横跨洛水南北，南宽北窄。”它有皇城、宫城和外郭城，宫城之北还有曜仪城、圆壁城，宫城东有东城与含嘉仓城。外郭城周长五十二里，约合今27.5公里；共设113坊，其中洛水之南82坊，其余在洛水之北。端门南当外郭城定鼎门，北当宫城应天门，“仿佛隋唐长安城的朱雀门”。洛水南设南市、西市，洛水北设北市，“南市和北市分列于漕渠南北，交通最为便捷”——与长安相比，洛阳商业布局更受水运牵引。'
+    },
+    {
+      id:'jiankang', group:'jiankang', name:'建业·建康', era:'229—589', pos:[32.06,118.80],
+      short:'孙权建建业，东晋避讳改建康；城址未变。',
+      desc:'“吴建业城为吴大帝孙权所建立，其地就在今江苏南京市。”城建于淮水（今秦淮河）之北，距淮水约五里，北对覆舟山约七里，山北为玄武湖。西晋末年永嘉丧乱，晋元帝渡江，因避晋愍帝司马邺名讳改建业为建康，南朝各代沿用，前后三百余年；作者强调“东晋南朝，城名虽有改易，城址却因而未变”。初建城周二十里十九步，约合8712米；东晋咸和七年（332）筑新宫并修六门，宋元嘉二十五年（448）又续作六门。宫署制度取法洛阳，公车门南至淮水大航门的大路两旁排列府寺，大航门后改称朱雀门。吴时大市、南市、北市“三市皆不在城内”，依托秦淮河与江南水网，故隋平陈后仍称其“市廛列肆，埒于二京”。'
+    },
+    {
+      id:'kaifeng', group:'song', name:'北宋开封', era:'960—1127', pos:[34.80,114.31],
+      short:'由封闭里坊变为开放街市；汴河漕运所系。',
+      desc:'宋开封本为唐时汴州，濒汴河，汴河即隋炀帝所开通济渠，“颇具舟楫之利，为国内重要的航运渠道”。北宋称东京，以别于西京洛阳。旧城（内城）周回二十里许，新城（外城）周回四十余里，外城12门；宫城在内城偏北，宣德门南对朱雀门、再南对南熏门。汴河、惠民河、五丈河、金水河穿城而过，城墙处设水门，“像窗门一样，用铁包裹”，夜间垂闸隔绝内外。至道八年（995）厘定坊名共121坊，但坊墙坊门制度已不复遵守，“坊只是行政组织区域，所辖只是若干街道而已”。作者据此作出重要判断：“北宋以前，无论是汉魏洛阳城、隋唐长安城，皆属于封闭性城市，北宋开封城一变而为开放性城市。”府寺之间杂有民居市肆，州桥、相国寺一带皆繁华，《清明上河图》即其写照。'
+    },
+    {
+      id:'linan', group:'song', name:'南宋临安', era:'1127—1279', pos:[30.27,120.16],
+      short:'宋室南渡的“行在所”；皇宫在凤凰山，御街北展。',
+      desc:'“南宋临安城就是杭州。宋高宗南渡偏安，改为临安府。实际上就是都城，当时只是称为行在所。”城位于西湖之东，相传为隋时杨素创建，周回三十六里有余，共13门（东7、西4、南1、北1），另有5座水门。大内建在凤凰山上，处于城内南部，皇宫狭小，南为丽正门、北为和宁门。御街自和宁门外北行稍转西北至景灵宫前，贯穿嘉会门与余杭门之间，因余杭门偏西而略弯曲。官署多在御街两侧，民户所居为坊、坊上设厢，城中设九厢。受西湖与山地限制，城市不如开封规整，但商业延续并强化开放型特点：《梦粱录》称“自大街及诸坊巷，大小舖席，连门俱是，即无虚空之屋”。'
+    },
+    {
+      id:'jinZhongdu', group:'beijing', name:'金中都', era:'1153—1215', pos:[39.87,116.33],
+      short:'承唐幽州、辽南京而扩建；在今北京西南。',
+      desc:'“金中都城是在辽南京的基础上扩建的，而辽南京又在唐幽州的基础上建立起来。”城址在今北京市西南，东、北稍稍越过宣武门，向西向南皆超出今北京城外。周围七十五里，呈正方形，每面3门共12门。内城居中，周回二十七里、开八门，南门为宣阳门；宫城周回九里三十步，依内城南墙建成。全城共62坊，市设在城北，许元宗称其“陆海百货萃于其中”，锦绣组绮“精绝天下”。这一脉说明北京作为都城有连续的营建基础。'
+    },
+    {
+      id:'yuanDadu', group:'beijing', name:'元大都', era:'1267—1368', pos:[39.95,116.40],
+      short:'弃金中都向东北另建；中心台、坊巷胡同定型。',
+      desc:'“元人灭金之后，并未承受金中都城的旧规，而是于中都城的东北，另建立大都城。”大都方六十里，共11门；丽正门北为皇城，皇城中有太液池（今北海、中南海），宫城在太液池东，崇天门—灵星门—丽正门构成御道。郭守敬测定中心位置置中心台，中心台西南建鼓楼、北建钟楼，作者称“中心台的构置为都城营建的创举”。元初设50坊，明初未建都前犹有33坊，以丽正门至厚载门一线为界，东属大兴、西属宛平。《析津志》载“大街二十四步阔，小街十二步阔，三百八十四火巷，二十九衖通”——“衖通”即今日胡同。积水潭因运河运输成为繁华商业区，各种市多至20余处，马可波罗称“世界诸城无能与比”。'
+    },
+    {
+      id:'mingQingBeijing', group:'beijing', name:'明清北京', era:'1368—1912', pos:[39.90,116.40],
+      short:'压缩元大都北部、南扩并筑外城；中轴最终定型。',
+      desc:'“明初对于大都城的改建是压缩其北部，并使之向南扩展。”元大都北面的光熙门、肃清门被隔到城外；元大都周回六十里，明北京城周回四十五里。南面三门南移并改名：丽正改正阳、文明改崇文、顺承改宣武；齐化、崇仁改朝阳、东直，平则、和义改阜成、西直，北面仍为安定、德胜。嘉靖三十二年（1553）又于城南筑外城，形成内城9门、外城7门的格局。皇城周回十八里有奇，紫禁城周回六里有奇，大体仍元人之旧。御街由承天门南行出正阳门直至天坛近旁，天街即承天门前的东西街道，也就是今天的长安街。元时积水潭最繁华，明以后通惠渠受阻、航运中断，市肆南移，前门大街与大栅栏兴起，“繁华最后还超过了棋盘天街，而且从那时起，一直繁华到现在”。清代因明制，仅改大明门为大清门、北安门为地安门。'
+    }
+  ];
+
+  const links = [
+    { id:'l1', type:'local', group:'changan',  from:'xianyang',      to:'hanChang',       path:[[34.33,108.71],[34.30,108.88]], desc:'渭北咸阳被项羽焚毁，汉廷利用渭南秦宫旧基另建长安城，城址南移。' },
+    { id:'l2', type:'local', group:'changan',  from:'hanChang',      to:'suiTangChang',   path:[[34.30,108.88],[34.27,108.92],[34.25,108.96]], desc:'由渭水之滨、龙首原下上移至龙首原上，获得规整的规划空间。' },
+    { id:'l3', type:'local', group:'luoyang',  from:'hanWeiLuo',     to:'suiTangLuo',     path:[[34.73,112.62],[34.70,112.54],[34.67,112.45]], desc:'隋唐洛阳城西移并跨洛水南北，更充分利用水运与空间。' },
+    { id:'l4', type:'local', group:'beijing',  from:'jinZhongdu',    to:'yuanDadu',       path:[[39.87,116.33],[39.95,116.40]], desc:'元灭金后不沿金中都旧规，于其东北另建大都。' },
+    { id:'l5', type:'local', group:'beijing',  from:'yuanDadu',      to:'mingQingBeijing',path:[[39.95,116.40],[39.90,116.40]], desc:'明初压缩元大都北部、向南扩展，嘉靖时又增筑外城。' },
+    { id:'t1', type:'trend', group:'song',     from:'kaifeng',       to:'linan',          path:[[34.80,114.31],[33.0,116.5],[31.5,118.5],[30.27,120.16]], desc:'靖康之变后宋室南渡，政治中心由开封移至临安（行在所）。' },
+    { id:'t2', type:'trend', group:'trend',    from:'suiTangChang',  to:'kaifeng',        path:[[34.25,108.96],[34.4,111.0],[34.6,113.0],[34.80,114.31]], desc:'唐宋之际政治中心东移：长安—洛阳—开封，开封依赖汴河漕运供给。' },
+    { id:'t3', type:'trend', group:'trend',    from:'hanWeiLuo',     to:'jiankang',       path:[[34.73,112.62],[33.4,114.6],[32.06,118.80]], desc:'永嘉南渡后，东晋以吴旧都建康为都，中原宫署制度随之南传。' },
+    { id:'t4', type:'trend', group:'trend',    from:'linan',         to:'yuanDadu',       path:[[30.27,120.16],[32.3,118.4],[35.0,116.6],[37.5,116.1],[39.95,116.40]], desc:'元统一后政治中心北移大都，南北二京格局转入幽燕北京时代。' }
+  ];
+
+  const capById = {};
+  capitals.forEach(c=>{ capById[c.id]=c; });
+
+  const styles = {};
+  const markerStyles = {};
+  capitals.forEach((c,i)=>{
+    const color = groups[c.group].color;
+    styles[c.id] = new TMap.PolylineStyle({
+      color: color, width: 5, borderWidth: 1, borderColor: '#ffffff',
+      lineCap: 'round', showArrow: true,
+      arrowOptions: { space: 60, width: 11, height: 13, color: color }
+    });
+    const num = i+1;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="146" height="32">'
+      + '<rect x="1" y="1" width="144" height="30" rx="7" fill="#ffffff" stroke="'+color+'" stroke-width="1.6"/>'
+      + '<circle cx="18" cy="16" r="10" fill="'+color+'"/>'
+      + '<text x="18" y="20" text-anchor="middle" font-size="11" font-family="Arial" fill="#ffffff">'+num+'</text>'
+      + '<text x="34" y="21" font-size="13" font-family="Microsoft YaHei,Arial" fill="'+color+'">'+c.name+'</text>'
+      + '</svg>';
+    markerStyles[c.id] = new TMap.MarkerStyle({
+      width:146, height:32, anchor:{x:73,y:16},
+      src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+    });
+  });
+  styles.trend = new TMap.PolylineStyle({
+    color: TREND, width: 3, borderWidth: 0, lineCap: 'round',
+    showArrow: true, arrowOptions: { space: 90, width: 11, height: 13, color: TREND }
+  });
+
+  const dirAngles = [0,45,90,135,180,225,270,315];
+  const arrowStyles = {};
+  Object.keys(groups).forEach(g=>{
+    dirAngles.forEach(deg=>{
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g transform="rotate('+deg+' 12 12)"><path d="M12 2 L20 20 L12 15 L4 20 Z" fill="'+groups[g].color+'" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></g></svg>';
+      arrowStyles[g+'-'+deg] = new TMap.MarkerStyle({
+        width:24, height:24, anchor:{x:12,y:12},
+        src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+      });
+    });
+  });
+  dirAngles.forEach(deg=>{
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g transform="rotate('+deg+' 12 12)"><path d="M12 2 L20 20 L12 15 L4 20 Z" fill="'+TREND+'" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></g></svg>';
+    arrowStyles['trend-'+deg] = new TMap.MarkerStyle({
+      width:24, height:24, anchor:{x:12,y:12},
+      src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+    });
+  });
+
+  function bearing(a,b){
+    const dx = b[1]-a[1], dy = b[0]-a[0];
+    return (Math.atan2(dx,dy)*180/Math.PI+360)%360;
+  }
+  function arrowAt(path){
+    const i = Math.max(0, Math.floor((path.length-1)/2));
+    const a = path[i], b = path[i+1] || path[i];
+    return { pos:[(a[0]+b[0])/2,(a[1]+b[1])/2], angle:bearing(a,b) };
+  }
+
+  const polylines = new TMap.MultiPolyline({ map, styles: styles, geometries: [] });
+  const markers = new TMap.MultiMarker({ map, styles: markerStyles, geometries: [] });
+  const arrowMarkers = new TMap.MultiMarker({ map, styles: arrowStyles, geometries: [] });
+  let infoWindow = null;
+
+  function showInfo(pos, html){
+    if(infoWindow) infoWindow.close();
+    infoWindow = new TMap.InfoWindow({ map:map, position:pos, content:html, offset:{x:0,y:-18} });
+    infoWindow.open();
+  }
+
+  let mode = '全部';
+  function visibleCapitals(){
+    if(mode==='全部'||mode==='大势') return capitals;
+    return capitals.filter(c=>c.group===mode);
+  }
+  function visibleLinks(showTrend){
+    let list = links.filter(l=> l.type==='local' || (l.type==='trend' && showTrend));
+    if(mode==='大势') list = list.filter(l=>l.type==='trend' && showTrend);
+    else if(mode!=='全部'){
+      list = list.filter(l=>{
+        const both = capById[l.from].group===mode && capById[l.to].group===mode;
+        return both || l.group===mode;
+      });
+    }
+    return list;
+  }
+  function buildGeometries(){
+    const showTrend = document.getElementById('trendToggle').checked;
+    const caps = visibleCapitals();
+    const ls = visibleLinks(showTrend);
+    const lines=[], pts=[], arrows=[];
+    ls.forEach(l=>{
+      const sid = l.type==='trend' ? 'trend' : l.group;
+      lines.push({ id:l.id, styleId:sid,
+        paths:l.path.map(p=>new TMap.LatLng(p[0],p[1])),
+        properties:{ title:l.type==='trend'?'政治中心转移':'城址迁移', desc:l.desc } });
+      const ar = arrowAt(l.path);
+      const deg = dirAngles[Math.round(ar.angle/45)%8];
+      const arrowSid = l.type==='trend' ? 'trend-'+deg : l.group+'-'+deg;
+      arrows.push({ id:l.id+'-a', styleId:arrowSid,
+        position:new TMap.LatLng(ar.pos[0],ar.pos[1]),
+        properties:{ title:l.type==='trend'?'政治中心转移':'城址迁移', desc:l.desc } });
+    });
+    caps.forEach(c=>{
+      pts.push({ id:c.id, styleId:c.id,
+        position:new TMap.LatLng(c.pos[0],c.pos[1]),
+        properties:{ title:c.name+'（'+c.era+'）', desc:c.desc } });
+    });
+    return { lines, pts, arrows, caps };
+  }
+  function applyFilter(name){
+    mode = name;
+    const g = buildGeometries();
+    polylines.setGeometries(g.lines);
+    markers.setGeometries(g.pts);
+    arrowMarkers.setGeometries(g.arrows);
+    document.querySelectorAll('#filters button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.mode===name);
+    });
+    if(infoWindow) infoWindow.close();
+    if(name==='全部'||name==='大势'){
+      map.setCenter(new TMap.LatLng(35.2,112.5));
+      map.setZoom(5);
+    } else if(g.caps.length>1){
+      const bounds = new TMap.LatLngBounds();
+      g.caps.forEach(c=>bounds.extend(new TMap.LatLng(c.pos[0],c.pos[1])));
+      if(bounds && typeof bounds.isEmpty==='function' && !bounds.isEmpty()) map.fitBounds(bounds,{padding:90});
+    } else if(g.caps.length===1){
+      map.setCenter(new TMap.LatLng(g.caps[0].pos[0],g.caps[0].pos[1]));
+      map.setZoom(12);
+    }
+  }
+
+  const filterBox = document.getElementById('filters');
+  ['全部','大势'].concat(Object.keys(groups).map(k=>groups[k].name)).forEach(label=>{
+    const key = label==='关中长安'?'changan':label==='洛阳'?'luoyang':label==='建康'?'jiankang':label==='开封·临安'?'song':label==='北京'?'beijing':label;
+    const b=document.createElement('button');
+    b.textContent=label; b.dataset.mode=key;
+    b.onclick=()=>applyFilter(key);
+    filterBox.appendChild(b);
+  });
+
+  const listBox = document.getElementById('list');
+  capitals.forEach(c=>{
+    const el=document.createElement('div');
+    el.className='item';
+    el.style.borderLeftColor=groups[c.group].color;
+    el.innerHTML='<h2>'+c.name+'</h2><div class="era">'+c.era+'</div><p>'+c.short+'</p>';
+    el.onclick=()=>{
+      applyFilter(c.group);
+      showInfo(new TMap.LatLng(c.pos[0],c.pos[1]), '<b>'+c.name+'（'+c.era+'）</b><br>'+c.desc);
+    };
+    listBox.appendChild(el);
+  });
+
+  document.getElementById('trendToggle').onchange = ()=>applyFilter(mode);
+
+  polylines.on('click', evt=>{
+    const p=evt.geometry.properties;
+    showInfo(evt.geometry.paths[0], '<b>'+p.title+'</b><br>'+p.desc);
+  });
+  markers.on('click', evt=>{
+    const p=evt.geometry.properties;
+    showInfo(evt.geometry.position, '<b>'+p.title+'</b><br>'+p.desc);
+  });
+  arrowMarkers.on('click', evt=>{
+    const p=evt.geometry.properties;
+    showInfo(evt.geometry.position, '<b>'+p.title+'</b><br>'+p.desc);
+  });
+
+  applyFilter('全部');
+})();
+</script>
+</body>
+</html>

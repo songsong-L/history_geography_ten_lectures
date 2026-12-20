@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>史念海《我国历史上人口的迁徙》路线图</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;}
+  #app{display:flex;height:100vh;width:100%;}
+  #panel{width:330px;flex:0 0 330px;overflow-y:auto;background:#fafafa;border-right:1px solid #ddd;padding:16px 18px;box-sizing:border-box;}
+  #panel h1{font-size:17px;margin:0 0 6px;font-weight:600;}
+  #panel .note{font-size:12px;color:#666;line-height:1.6;margin-bottom:14px;}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+  .filters button{font-size:12px;padding:5px 9px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;}
+  .filters button.active{background:#333;color:#fff;border-color:#333;}
+  .item{border-left:4px solid #ccc;padding:8px 10px;margin-bottom:10px;background:#fff;border-radius:0 6px 6px 0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .item:hover{background:#f0f0f0;}
+  .item h2{font-size:13px;margin:0 0 4px;font-weight:600;}
+  .item p{font-size:12px;color:#555;line-height:1.55;margin:0;}
+  #map{flex:1;height:100vh;min-width:0;}
+  .legend{font-size:11px;color:#666;margin-top:12px;line-height:1.6;}
+</style>
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>中国历史上的人口迁徙</h1>
+    <div class="note">据史念海《历史地理学十讲》第二讲整理。箭头为迁徙方向；古今地名按今地近似定位，古道走向为示意，非精确复原。点击路线或端点可看说明。</div>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+    <div class="legend">底图：腾讯地图 · 坐标系 GCJ-02 · 路线颜色仅用于区分时期</div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+(function(){
+  const map = new TMap.Map('map', {
+    zoom: 5,
+    center: new TMap.LatLng(34.5, 111.0)
+  });
+
+  const routes = [
+    {
+      id:'qinhan', period:'秦汉', color:'#c0392b',
+      name:'秦汉：强干弱枝与移民实边',
+      desc:'秦始皇徙六国豪杰、富人12万户于咸阳；谪罪人50万南戍五岭，与越民杂处；又徙户3万于河南地。汉代继续徙关东豪族于关中，并向朔方、五原、河西、陇西、北地、西河、上郡等西北边郡移民，武帝时一次多达72.5万口。',
+      paths:[
+        [[34.33,108.71],[34.27,108.95],[33.2,111.2],[30.7,113.6],[25.0,112.3],[23.13,113.26]],
+        [[34.33,108.71],[35.5,109.2],[37.0,109.0],[39.0,108.8],[40.5,108.6]],
+        [[34.33,108.71],[35.5,104.5],[36.5,103.0],[38.5,100.5],[39.73,98.51]]
+      ],
+      markers:[
+        {pos:[34.33,108.71],name:'咸阳',info:'秦徙各地豪杰、富人12万户于此。'},
+        {pos:[23.13,113.26],name:'南海郡（广州）',info:'秦南取陆梁地，置桂林、象郡、南海，谪罪人50万南戍五岭。'},
+        {pos:[40.5,108.6],name:'朔方／五原',info:'汉代在河南地置朔方、五原两郡，并大规模徙民实边。'},
+        {pos:[39.73,98.51],name:'河西走廊',info:'浑邪王降汉后，汉徙关东贫民实河西、新秦中，后设武威、酒泉、张掖、敦煌。'}
+      ]
+    },
+    {
+      id:'donghan', period:'东汉魏晋', color:'#2980b9',
+      name:'东汉魏晋：周边族类内徙',
+      desc:'南匈奴单于入居西河美稷，部众分布沿边八郡，曹操分为五部散居并州；羌人迁于天水、陇西、扶风、冯翊、河东乃至京兆；武都氐迁于秦川，休屠胡徙于安定；鲜卑渐入幽、并、冀，高句丽被徙于荥阳。关中一度“戎狄居半”。',
+      paths:[
+        [[41.0,111.6],[40.0,111.2],[38.5,111.5],[37.5,112.5]],
+        [[36.1,103.8],[35.5,105.5],[34.4,107.5],[34.3,108.9]],
+        [[38.5,106.2],[36.5,106.5],[34.8,113.38]],
+        [[41.8,123.4],[40.5,119.0],[39.9,116.4],[37.0,114.5]]
+      ],
+      markers:[
+        {pos:[39.87,111.16],name:'西河美稷',info:'南匈奴单于入居于此，侯王随之内徙，分布沿边八郡。'},
+        {pos:[34.27,108.95],name:'关中',info:'氐、羌大量迁入，西晋时关中“戎狄居半”。'},
+        {pos:[34.79,113.38],name:'荥阳',info:'辽东塞外高句丽被迁徙至此。'},
+        {pos:[37.07,114.50],name:'襄国／并州',info:'后赵都城襄国及并州一带为内徙诸族聚居区。'}
+      ]
+    },
+    {
+      id:'yongjia', period:'永嘉南渡', color:'#27ae60',
+      name:'西晋末年：永嘉乱离与中原南渡',
+      desc:'洛京倾覆、长安继陷，司、冀、雍、凉、并、兖、豫、幽、平诸州遗民南渡，规模约占北方原人口十分之六七。黄河下游流人多趋江淮、长江下游；黄河上游流人多趋秦岭巴山之南或南出汉沔，进入巴蜀、汉中。',
+      paths:[
+        [[34.62,112.45],[33.0,114.5],[32.1,116.0],[32.06,118.80]],
+        [[34.80,114.31],[33.5,117.0],[31.8,119.0],[31.30,120.62]],
+        [[34.27,108.95],[33.07,107.02],[32.04,112.12],[30.9,112.0]],
+        [[36.1,103.8],[33.5,104.5],[32.5,104.8],[30.67,104.07]]
+      ],
+      markers:[
+        {pos:[34.62,112.45],name:'洛阳',info:'永嘉之乱中洛京倾覆，中原人口大规模南迁。'},
+        {pos:[32.06,118.80],name:'建康（南京）',info:'东晋南朝定都于此，为南渡人口主要聚集地。'},
+        {pos:[31.30,120.62],name:'吴（苏州）',info:'黄河下游流人多趋向江淮与长江下游。'},
+        {pos:[30.67,104.07],name:'巴蜀（成都）',info:'黄河上游流人南出汉沔或越秦岭入巴蜀。'}
+      ]
+    },
+    {
+      id:'shiliuguo', period:'十六国', color:'#8e44ad',
+      name:'十六国：霸主掠夺人口、集中于都城',
+      desc:'战乱中人口等于赋税与兵丁，十六国霸主无不掠夺人口，集中于都城及统治核心。后赵聚于襄国、邺；前秦灭前燕迁鲜卑4万于关中，崩溃时慕容永又率鲜卑40万口东去；西秦二十余年间迁徙人口二十余次；拓跋魏迁都前向平城大量移民，统万城亦因移民成为都会。',
+      paths:[
+        [[34.27,108.95],[36.0,111.0],[37.07,114.50]],
+        [[34.7,113.5],[37.5,113.0],[40.08,113.30]],
+        [[36.06,103.83],[36.52,102.40],[37.5,110.5],[38.5,108.8]],
+        [[34.7,114.3],[35.5,113.5],[34.27,108.95]]
+      ],
+      markers:[
+        {pos:[37.07,114.50],name:'襄国（邢台）',info:'后赵石勒、石虎掠夺人口集中于此。'},
+        {pos:[34.27,108.95],name:'长安',info:'前秦时重新聚集人口；前赵破灭时长安人口多被迁往襄国。'},
+        {pos:[40.08,113.30],name:'平城（大同）',info:'拓跋魏迁都前后持续移民，人口之众为当时黄河流域城市所难比。'},
+        {pos:[36.06,103.83],name:'金城（兰州）',info:'西秦迁都频繁，金城、乐都、枹罕等均为移民集中地。'}
+      ]
+    },
+    {
+      id:'anshi', period:'安史之乱', color:'#e67e22',
+      name:'唐：安史之乱与人口南迁',
+      desc:'安史之乱使黄河流域绝大部分沦为战场。衣冠士庶多避地江淮，渡江者更多，苏州侨寓“中原衣冠”约占当地户口三分之一；另有中原人口直趋江湘，荆南井邑十倍其初；关中、终南一带则越栈道入巴蜀。',
+      paths:[
+        [[34.62,112.45],[33.0,115.0],[32.0,118.5],[31.30,120.62]],
+        [[34.80,114.31],[32.5,114.0],[30.33,112.24],[28.2,112.9]],
+        [[34.27,108.95],[33.2,107.8],[32.7,106.0],[30.67,104.07]]
+      ],
+      markers:[
+        {pos:[31.30,120.62],name:'苏州',info:'元和年间户100808，侨寓“中原衣冠”约占三分之一，推算约16万口。'},
+        {pos:[30.33,112.24],name:'荆襄（荆州）',info:'襄邓百姓、两京衣冠南迁，荆南井邑十倍其初。'},
+        {pos:[30.67,104.07],name:'成都',info:'唐玄宗奔蜀后，避乱人口络绎不绝，巴蜀人口增加。'}
+      ]
+    },
+    {
+      id:'songjin', period:'两宋之际', color:'#16a085',
+      name:'两宋之际：女真侵扰与更大规模的南迁',
+      desc:'靖康破灭、徽钦被掳，汴京居人贵贱纷纷南奔，人数“竟达巨万”。南迁人口率多趋向江东、两浙，杭州、越州尤为聚集，“四方之民云集二浙，百倍常时”。另有中原人口就近趋荆襄，西北人口因吴玠、吴璘守蜀而入巴蜀；更远者越岭峤至福建、两广，规模远超安史之乱，可上侔永嘉之后。',
+      paths:[
+        [[34.80,114.31],[33.0,117.0],[31.0,119.5],[30.27,120.16]],
+        [[34.80,114.31],[32.5,114.0],[30.33,112.24]],
+        [[34.27,108.95],[33.2,106.8],[31.5,105.5],[30.67,104.07]],
+        [[33.0,116.5],[29.5,117.5],[27.34,117.03]],
+        [[29.0,116.0],[26.0,113.6],[24.80,113.59],[23.13,113.26]],
+        [[30.0,115.0],[27.0,112.0],[25.27,110.30]]
+      ],
+      markers:[
+        {pos:[34.80,114.31],name:'汴京（开封）',info:'靖康破灭后都城居人贵贱纷纷南奔，人数“竟达巨万”。'},
+        {pos:[30.27,120.16],name:'临安（杭州）',info:'宋高宗定都于此，成为南迁人口最大趋向地。'},
+        {pos:[30.00,120.58],name:'越州（绍兴）',info:'高宗曾驻跸于此，北方人口大量蹴居。'},
+        {pos:[27.34,117.03],name:'邵武军',info:'庆元四年户数较元丰三年增加54200户，其中不少为靖康之乱时迁入。'},
+        {pos:[23.13,113.26],name:'广州',info:'北宋末南迁范围远至岭南，可经郴州、大庾至韶州再至广州。'}
+      ]
+    }
+  ];
+
+  const styles = {};
+  routes.forEach(r=>{
+    styles[r.id] = new TMap.PolylineStyle({
+      color: r.color,
+      width: 5,
+      borderWidth: 1,
+      borderColor: '#ffffff',
+      lineCap: 'round',
+      showArrow: true,
+      arrowOptions: { space: 55, width: 12, height: 14, color: r.color }
+    });
+  });
+  const markerStyles = {};
+  routes.forEach(r=>{
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="7" fill="'+r.color+'" stroke="#fff" stroke-width="2"/></svg>';
+    markerStyles[r.id] = new TMap.MarkerStyle({
+      width: 20, height: 20,
+      anchor: { x: 10, y: 10 },
+      src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+    });
+  });
+
+  const dirAngles = [0,45,90,135,180,225,270,315];
+  const arrowStyles = {};
+  routes.forEach(r=>{
+    dirAngles.forEach(deg=>{
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g transform="rotate('+deg+' 12 12)"><path d="M12 2 L20 20 L12 15 L4 20 Z" fill="'+r.color+'" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></g></svg>';
+      arrowStyles[r.id+'-'+deg] = new TMap.MarkerStyle({
+        width: 24, height: 24,
+        anchor: { x: 12, y: 12 },
+        src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+      });
+    });
+  });
+  function bearing(a,b){
+    const dx = b[1]-a[1], dy = b[0]-a[0];
+    return (Math.atan2(dx,dy)*180/Math.PI+360)%360;
+  }
+  function arrowAt(path){
+    const i = Math.max(0, Math.floor((path.length-1)/2));
+    const a = path[i], b = path[i+1] || path[i];
+    return { pos:[(a[0]+b[0])/2,(a[1]+b[1])/2], angle:bearing(a,b) };
+  }
+
+  const polylines = new TMap.MultiPolyline({ map, styles: styles, geometries: [] });
+  const markers = new TMap.MultiMarker({ map, styles: markerStyles, geometries: [] });
+  const arrowMarkers = new TMap.MultiMarker({ map, styles: arrowStyles, geometries: [] });
+  let infoWindow = null;
+
+  function showInfo(pos, html){
+    if(infoWindow) infoWindow.close();
+    infoWindow = new TMap.InfoWindow({ map: map, position: pos, content: html, offset: { x:0, y:-18 } });
+    infoWindow.open();
+  }
+
+  function buildGeometries(list){
+    const lines = [], pts = [], arrows = [];
+    list.forEach(r=>{
+      r.paths.forEach((path,i)=>{
+        const ll = path.map(p=>new TMap.LatLng(p[0],p[1]));
+        lines.push({ id:r.id+'-'+i, styleId:r.id, paths:ll,
+          properties:{ title:r.name, desc:r.desc } });
+        const ar = arrowAt(path);
+        const deg = dirAngles[Math.round(ar.angle/45)%8];
+        arrows.push({ id:r.id+'-a'+i, styleId:r.id+'-'+deg,
+          position:new TMap.LatLng(ar.pos[0],ar.pos[1]),
+          properties:{ title:r.name+'（方向）', desc:r.desc } });
+      });
+      r.markers.forEach((m,i)=>{
+        pts.push({ id:r.id+'-m'+i, styleId:r.id,
+          position:new TMap.LatLng(m.pos[0],m.pos[1]),
+          properties:{ title:m.name, desc:m.info } });
+      });
+    });
+    return { lines, pts, arrows };
+  }
+
+  let current = '全部';
+  function applyFilter(period){
+    current = period;
+    const list = period==='全部' ? routes : routes.filter(r=>r.period===period);
+    const g = buildGeometries(list);
+    polylines.setGeometries(g.lines);
+    markers.setGeometries(g.pts);
+    arrowMarkers.setGeometries(g.arrows);
+    document.querySelectorAll('#filters button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.period===period);
+    });
+    const bounds = new TMap.LatLngBounds();
+    g.lines.forEach(l=>l.paths.forEach(p=>bounds.extend(p)));
+    if(bounds && typeof bounds.isEmpty === 'function' && !bounds.isEmpty()) map.fitBounds(bounds, { padding: 70 });
+    if(infoWindow) infoWindow.close();
+  }
+
+  const filterBox = document.getElementById('filters');
+  ['全部'].concat(routes.map(r=>r.period)).forEach(p=>{
+    const b = document.createElement('button');
+    b.textContent = p;
+    b.dataset.period = p;
+    b.onclick = ()=>applyFilter(p);
+    filterBox.appendChild(b);
+  });
+
+  const listBox = document.getElementById('list');
+  routes.forEach(r=>{
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.style.borderLeftColor = r.color;
+    d.innerHTML = '<h2>'+r.name+'</h2><p>'+r.desc+'</p>';
+    d.onclick = ()=>applyFilter(r.period);
+    listBox.appendChild(d);
+  });
+
+  polylines.on('click', evt=>{
+    const p = evt.geometry.properties;
+    showInfo(evt.geometry.paths[0], '<b>'+p.title+'</b><br>'+p.desc);
+  });
+  markers.on('click', evt=>{
+    const p = evt.geometry.properties;
+    showInfo(evt.geometry.position, '<b>'+p.title+'</b><br>'+p.desc);
+  });
+  arrowMarkers.on('click', evt=>{
+    const p = evt.geometry.properties;
+    showInfo(evt.geometry.position, '<b>'+p.title+'</b><br>'+p.desc);
+  });
+
+  applyFilter('全部');
+})();
+</script>
+</body>
+</html>
